@@ -45,11 +45,13 @@ def test_lean_nan_keeps_blocked(monkeypatch):
         "thread_state": "blocked",
         "prior_state": None,
         "action": "send_details",
+        "proposed_rate": None,
         "facts": {
             "load_status": "open",
             "carrier_active": float("nan"),
             "sender_matches_carrier": True,
             "details_already_sent": False,
+            "max_rate": 2400.0,
         },
     }
     assert client.validate(request) == {"verdict": "deny", "rule": None, "next_state": "blocked"}

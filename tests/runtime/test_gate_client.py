@@ -4,14 +4,16 @@ import gate
 from gate import client
 
 REQUEST = {
-    "thread_state": "awaiting_reply",
+    "thread_state": "needs_our_reply",
     "prior_state": "details_sent",
     "action": "send_rate",
+    "proposed_rate": 2150.0,
     "facts": {
         "load_status": "open",
         "carrier_active": True,
         "sender_matches_carrier": True,
         "details_already_sent": True,
+        "max_rate": 2400.0,
     },
 }
 
@@ -33,6 +35,19 @@ def test_reference_mode(monkeypatch):
 def test_default_is_reference(monkeypatch):
     monkeypatch.delenv("GATE_IMPL", raising=False)
     assert gate.validate(REQUEST) == {"verdict": "allow", "rule": None, "next_state": "rate_sent"}
+
+
+def test_rate_above_max_is_denied_by_r7(monkeypatch):
+    monkeypatch.setenv("GATE_IMPL", "reference")
+    request = dict(REQUEST, proposed_rate=2400.01)
+    assert gate.validate(request) == {"verdict": "deny", "rule": "R7", "next_state": "hand_to_rep"}
+
+
+def test_non_finite_rate_fails_closed(monkeypatch):
+    for impl in ("reference", "lean"):  # in lean mode the request cannot even be written as JSON
+        monkeypatch.setenv("GATE_IMPL", impl)
+        for bad in (float("nan"), float("inf")):
+            assert gate.validate(dict(REQUEST, proposed_rate=bad)) == DENY
 
 
 def test_lean_good_response(monkeypatch, tmp_path):

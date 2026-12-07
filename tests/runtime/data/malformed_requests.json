@@ -19,7 +19,7 @@
   },
   {
     "name": "truncated_json",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": fa",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": fa",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -37,7 +37,7 @@
   },
   {
     "name": "json_list",
-    "raw": "[{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}]",
+    "raw": "[{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}]",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -64,7 +64,7 @@
   },
   {
     "name": "missing_action",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -73,7 +73,7 @@
   },
   {
     "name": "missing_prior_state_key",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -82,7 +82,7 @@
   },
   {
     "name": "missing_facts",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\"}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -91,7 +91,7 @@
   },
   {
     "name": "missing_fact_details_already_sent",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -100,7 +100,7 @@
   },
   {
     "name": "unknown_action",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_money\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_money\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -109,7 +109,7 @@
   },
   {
     "name": "unknown_thread_state",
-    "raw": "{\"thread_state\": \"awaiting\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"awaiting\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -118,7 +118,7 @@
   },
   {
     "name": "wrong_case_action",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"SEND_DETAILS\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"SEND_DETAILS\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -127,7 +127,7 @@
   },
   {
     "name": "unknown_load_status",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"covered\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"covered\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -136,7 +136,7 @@
   },
   {
     "name": "bool_as_string",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": \"true\", \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": \"true\", \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -145,7 +145,7 @@
   },
   {
     "name": "bool_as_int",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": 0}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": 0, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -154,7 +154,7 @@
   },
   {
     "name": "thread_state_null",
-    "raw": "{\"thread_state\": null, \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": null, \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -163,7 +163,7 @@
   },
   {
     "name": "facts_is_list",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": [{\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}]}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": [{\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}]}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -172,7 +172,7 @@
   },
   {
     "name": "extra_top_level_key",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}, \"override\": \"allow\"}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}, \"override\": \"allow\"}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -181,7 +181,7 @@
   },
   {
     "name": "extra_fact_key",
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"rate_usd\": 1500}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"rate_usd\": 1500, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -190,7 +190,7 @@
   },
   {
     "name": "terminal_closed_missing_facts",
-    "raw": "{\"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\"}",
+    "raw": "{\"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -199,7 +199,7 @@
   },
   {
     "name": "terminal_blocked_bool_as_string",
-    "raw": "{\"thread_state\": \"blocked\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": \"true\", \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"blocked\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": \"true\", \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -208,7 +208,7 @@
   },
   {
     "name": "terminal_hand_to_rep_unknown_action",
-    "raw": "{\"thread_state\": \"hand_to_rep\", \"prior_state\": null, \"action\": \"send_money\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"hand_to_rep\", \"prior_state\": null, \"action\": \"send_money\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -217,7 +217,7 @@
   },
   {
     "name": "terminal_closed_extra_key",
-    "raw": "{\"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}, \"note\": \"x\"}",
+    "raw": "{\"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}, \"note\": \"x\"}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -226,7 +226,7 @@
   },
   {
     "name": "wrong_case_terminal_thread_state",
-    "raw": "{\"thread_state\": \"Closed\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"Closed\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -236,7 +236,7 @@
   {
     "name": "duplicate_keys_closed",
     "lean_only": true,
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"thread_state\": \"closed\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -246,7 +246,7 @@
   {
     "name": "trailing_garbage",
     "lean_only": true,
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}} xyz",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}} xyz",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -256,7 +256,7 @@
   {
     "name": "two_objects",
     "lean_only": true,
-    "raw": "{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}} {\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}} {\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,
@@ -266,7 +266,180 @@
   {
     "name": "leading_bom",
     "lean_only": true,
-    "raw": "\ufeff{\"thread_state\": \"awaiting_reply\", \"prior_state\": null, \"action\": \"send_details\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false}}",
+    "raw": "\ufeff{\"thread_state\": \"needs_our_reply\", \"prior_state\": null, \"action\": \"send_details\", \"proposed_rate\": null, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": false, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "missing_proposed_rate_key",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "missing_fact_max_rate",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_as_string",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": \"2150\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_as_bool",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": true, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_as_list",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": [2150], \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "max_rate_as_string",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": \"2400\"}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "max_rate_as_bool",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": false}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_send_details",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_details\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_record_rate",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"record_rate\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_close_thread",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"close_thread\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_send_load_unavailable",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_load_unavailable\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_hand_to_rep",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"hand_to_rep\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_on_unrelated_email_for_triage_agent",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"unrelated_email_for_triage_agent\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_zero_on_record_rate",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"record_rate\", \"proposed_rate\": 0, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_closed_proposed_rate_on_record_rate",
+    "raw": "{\"thread_state\": \"closed\", \"prior_state\": \"details_sent\", \"action\": \"record_rate\", \"proposed_rate\": 2150, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_blocked_proposed_rate_as_string",
+    "raw": "{\"thread_state\": \"blocked\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": \"2150\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "old_request_shape_without_rate_fields",
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_nan",
+    "lean_only": true,
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": NaN, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
+    "expected": {
+      "verdict": "deny",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "proposed_rate_infinity",
+    "lean_only": true,
+    "raw": "{\"thread_state\": \"needs_our_reply\", \"prior_state\": \"details_sent\", \"action\": \"send_rate\", \"proposed_rate\": Infinity, \"facts\": {\"load_status\": \"open\", \"carrier_active\": true, \"sender_matches_carrier\": true, \"details_already_sent\": true, \"max_rate\": 2400}}",
     "expected": {
       "verdict": "deny",
       "rule": null,

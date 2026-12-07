@@ -78,8 +78,12 @@ def main(argv=None) -> int:
         heading(f"Email {n}: {e.subject}")
         print(f"From: {e.from_name} <{e.from_address}>")
         print(textwrap.indent(textwrap.fill(e.body, 70), "  "))
-        print("\nClaude proposed:", p.action.value if p else "-",
+        print("\nProposed action:",p.action.value if p else "-",
               f"(load {p.load_id}, MC {p.mc_number})" if p else "")
+        if p and p.our_rate_usd is not None:
+            print(f"Rate Claude wants to offer: ${p.our_rate_usd:,.2f} (the gate checks it against max_rate, R7)")
+        if p and p.check_failures:
+            print("Pre-gate checks:", ", ".join(p.check_failures))
         if carrier:
             print(f"Carrier on file: {carrier.name}, authority {carrier.authority_status}, "
                   f"dispatch {', '.join(carrier.dispatch_emails)}")
@@ -102,7 +106,8 @@ def main(argv=None) -> int:
     print("  ".join(c.ljust(w) for c, w in zip(cols, widths)))
     for r in rows:
         print("  ".join(str(r[c] or "").ljust(w) for c, w in zip(cols, widths)))
-    print("\nThe dashboard shows the same threads and log: python -m dashboard.app  (http://localhost:8000)")
+    print("\nThe dashboard lists rates received and threads that need a rep: "
+          "python -m dashboard.app  (http://localhost:8000)")
     return 0
 
 

@@ -1,4 +1,4 @@
-Extractor: claude-haiku-5-5    Gate: Lean (gate/bin/validate)
+Extractor: answer key (FakeExtractor)    Gate: Lean (gate/bin/validate)
 
 ------------------------------------------------------------------------
 Email 1: Re: Load #LD-8842 - Dallas, TX to Chicago, IL (Dry Van)
@@ -7,7 +7,7 @@ From: Dispatch - Apex Freight <dispatch@apexfreightllc.com>
   Hey, can you send over the full pickup/delivery windows and weight for
   LD-8842? MC 948210.
 
-Claude proposed: send_details (load LD-8842, MC 948210)
+Proposed action: send_details (load LD-8842, MC 948210)
 Carrier on file: Apex Freight LLC, authority active, dispatch dispatch@apexfreightllc.com, loads@apexfreightllc.com
 Gate verdict: ALLOW  ->  thread is now details_sent
 
@@ -30,7 +30,7 @@ Email 2: LD-8844
 From: Cactus Carriers <dispatch@cactuscarriers.com>
   Send details on LD-8844 please, MC 330981
 
-Claude proposed: send_details (load LD-8844, MC 330981)
+Proposed action: send_details (load LD-8844, MC 330981)
 Carrier on file: Cactus Carriers, authority inactive, dispatch dispatch@cactuscarriers.com
 Gate verdict: DENY by rule R2  ->  thread is now blocked
 
@@ -39,9 +39,9 @@ Nothing was sent.
 ------------------------------------------------------------------------
 Action log
 ------------------------------------------------------------------------
-log_id  email_id  kind    proposed_action  verdict  rule  state_before    state_after 
-1       e001      intent  send_details     allow          awaiting_reply  details_sent
-2       e001      done    send_details     allow          awaiting_reply  details_sent
-3       e026      denied  send_details     deny     R2    awaiting_reply  blocked     
+log_id  email_id  kind    proposed_action  verdict  rule  state_before     state_after 
+1       e001      intent  send_details     allow          needs_our_reply  details_sent
+2       e001      done    send_details     allow          needs_our_reply  details_sent
+3       e026      denied  send_details     deny     R2    needs_our_reply  blocked     
 
-The dashboard shows the same threads and log: python -m dashboard.app  (http://localhost:8000)
+The dashboard lists rates received and threads that need a rep: python -m dashboard.app  (http://localhost:8000)

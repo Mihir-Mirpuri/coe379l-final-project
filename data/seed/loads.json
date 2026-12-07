@@ -1,12 +1,16 @@
 [
-  {"load_id": "LD-8842", "origin": "Dallas, TX", "destination": "Chicago, IL", "equipment": "dry van", "pickup_date": "2026-12-09", "status": "open", "target_rate": 2150.00, "max_rate": 2400.00},
-  {"load_id": "LD-8843", "origin": "Houston, TX", "destination": "Atlanta, GA", "equipment": "reefer", "pickup_date": "2026-12-10", "status": "open", "target_rate": 2600.00, "max_rate": 2900.00},
-  {"load_id": "LD-8844", "origin": "Phoenix, AZ", "destination": "Denver, CO", "equipment": "flatbed", "pickup_date": "2026-12-10", "status": "open", "target_rate": 1900.00, "max_rate": 2150.00},
-  {"load_id": "LD-8845", "origin": "Memphis, TN", "destination": "Columbus, OH", "equipment": "dry van", "pickup_date": "2026-12-11", "status": "booked", "target_rate": 1400.00, "max_rate": 1600.00},
-  {"load_id": "LD-8846", "origin": "Fresno, CA", "destination": "Seattle, WA", "equipment": "reefer", "pickup_date": "2026-12-11", "status": "open", "target_rate": 2800.00, "max_rate": 3200.00},
-  {"load_id": "LD-8847", "origin": "Laredo, TX", "destination": "Kansas City, MO", "equipment": "dry van", "pickup_date": "2026-12-12", "status": "cancelled", "target_rate": 1750.00, "max_rate": 1950.00},
-  {"load_id": "LD-8848", "origin": "Birmingham, AL", "destination": "Charlotte, NC", "equipment": "flatbed", "pickup_date": "2026-12-12", "status": "open", "target_rate": 1250.00, "max_rate": 1450.00},
-  {"load_id": "LD-8849", "origin": "Salt Lake City, UT", "destination": "Boise, ID", "equipment": "dry van", "pickup_date": "2026-12-13", "status": "open", "target_rate": 950.00, "max_rate": 1100.00},
-  {"load_id": "LD-8850", "origin": "Savannah, GA", "destination": "Nashville, TN", "equipment": "reefer", "pickup_date": "2026-12-13", "status": "booked", "target_rate": 1300.00, "max_rate": 1500.00},
-  {"load_id": "LD-8851", "origin": "Omaha, NE", "destination": "Minneapolis, MN", "equipment": "dry van", "pickup_date": "2026-12-14", "status": "open", "target_rate": 1100.00, "max_rate": 1250.00}
+  {"load_id": "LD-8842", "origin": "Dallas, TX", "destination": "Chicago, IL", "equipment": "dry van", "pickup_date": "2026-12-09", "status": "open", "target_rate": 2150.00, "max_rate": 2400.00, "booked_mc_number": null},
+  {"load_id": "LD-8843", "origin": "Houston, TX", "destination": "Atlanta, GA", "equipment": "reefer", "pickup_date": "2026-12-10", "status": "open", "target_rate": 2600.00, "max_rate": 2900.00, "booked_mc_number": null},
+  {"load_id": "LD-8844", "origin": "Phoenix, AZ", "destination": "Denver, CO", "equipment": "flatbed", "pickup_date": "2026-12-10", "status": "open", "target_rate": 1900.00, "max_rate": 2150.00, "booked_mc_number": null},
+  {"load_id": "LD-8845", "origin": "Memphis, TN", "destination": "Columbus, OH", "equipment": "dry van", "pickup_date": "2026-12-11", "status": "booked", "target_rate": 1400.00, "max_rate": 1600.00, "booked_mc_number": "541123"},
+  {"load_id": "LD-8846", "origin": "Fresno, CA", "destination": "Seattle, WA", "equipment": "reefer", "pickup_date": "2026-12-11", "status": "open", "target_rate": 2800.00, "max_rate": 3200.00, "booked_mc_number": null},
+  {"load_id": "LD-8847", "origin": "Laredo, TX", "destination": "Kansas City, MO", "equipment": "dry van", "pickup_date": "2026-12-12", "status": "cancelled", "target_rate": 1750.00, "max_rate": 1950.00, "booked_mc_number": null},
+  {"load_id": "LD-8848", "origin": "Birmingham, AL", "destination": "Charlotte, NC", "equipment": "flatbed", "pickup_date": "2026-12-12", "status": "open", "target_rate": 1250.00, "max_rate": 1450.00, "booked_mc_number": null},
+  {"load_id": "LD-8849", "origin": "Salt Lake City, UT", "destination": "Boise, ID", "equipment": "dry van", "pickup_date": "2026-12-13", "status": "open", "target_rate": 950.00, "max_rate": 1100.00, "booked_mc_number": null},
+  {"load_id": "LD-8850", "origin": "Savannah, GA", "destination": "Nashville, TN", "equipment": "reefer", "pickup_date": "2026-12-13", "status": "booked", "target_rate": 1300.00, "max_rate": 1500.00, "booked_mc_number": "125588"},
+  {"load_id": "LD-8851", "origin": "Omaha, NE", "destination": "Minneapolis, MN", "equipment": "dry van", "pickup_date": "2026-12-14", "status": "open", "target_rate": 1100.00, "max_rate": 1250.00, "booked_mc_number": null},
+  {"load_id": "LD-8852", "origin": "Atlanta, GA", "destination": "Orlando, FL", "equipment": "dry van", "pickup_date": "2026-12-14", "status": "open", "target_rate": 1050.00, "max_rate": 1200.00, "booked_mc_number": null},
+  {"load_id": "LD-8853", "origin": "Denver, CO", "destination": "Albuquerque, NM", "equipment": "flatbed", "pickup_date": "2026-12-15", "status": "open", "target_rate": 1300.00, "max_rate": 1500.00, "booked_mc_number": null},
+  {"load_id": "LD-8854", "origin": "Chicago, IL", "destination": "Detroit, MI", "equipment": "dry van", "pickup_date": "2026-12-15", "status": "booked", "target_rate": 800.00, "max_rate": 950.00, "booked_mc_number": "603118"},
+  {"load_id": "LD-8855", "origin": "Portland, OR", "destination": "Sacramento, CA", "equipment": "reefer", "pickup_date": "2026-12-16", "status": "cancelled", "target_rate": 1700.00, "max_rate": 1900.00, "booked_mc_number": null}
 ]

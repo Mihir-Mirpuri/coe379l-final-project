@@ -15,7 +15,7 @@ from contracts.adapters import CarrierAdapter, LoadAdapter
 from contracts.enums import Action, Intent, ThreadState
 from contracts.models import Email, Load, Proposal, ThreadView
 
-_MC_RE = re.compile(r"\bMC\s*(?:#|no\.?|number)?\s*[:#]?\s*(\d[\d\- ]{0,9}\d)", re.IGNORECASE)
+_MC_RE = re.compile(r"\bMC\s*(?:#|no\.?|number)?\s*[:#\-]?\s*(\d[\d\- ]{0,9}\d)", re.IGNORECASE)
 _RATE_PHRASE_RE = re.compile(
     r"\$\s*\d[\d,]*(?:\.\d+)?\s*(?:/\s*mi(?:le)?\b.*?\d[\d,]*\s*mi(?:les)?\b)?"  # $2,150 or $1.85/mi x 1,050 mi
     r"|\b\d+(?:\.\d+)?\s*k\b"                                                     # 2.7k
@@ -23,12 +23,14 @@ _RATE_PHRASE_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
-_PASS_WORDS = ("pass on", "we'll pass", "we will pass", "not interested", "no thanks", "can't do", "cannot do")
-_UNRELATED_WORDS = ("out of office", "out of the office", "unsubscribe", "invoice", "newsletter", "hiring")
+_DECLINE_WORDS = ("pass on", "we'll pass", "we will pass", "going to pass", "not interested", "no longer interested",
+                  "no thanks", "can't do", "cannot do", "have to decline", "we're out", "take us off", "withdrawn")
+_UNRELATED_WORDS = ("out of office", "out of the office", "automatic reply", "automatically generated",
+                    "unsubscribe", "invoice", "newsletter", "hiring", "any loads")
 _RATE_ASK_WORDS = ("what's it pay", "whats it pay", "what does it pay", "what are you paying", "your rate",
-                   "best rate", "what's the rate", "whats the rate", "how much")
+                   "best rate", "what's the rate", "whats the rate", "how much", "what can you pay")
 _DETAIL_WORDS = ("details", "detail", "weight", "pickup", "commodity", "still available", "info", "windows")
-_BOOK_WORDS = ("book it", "we'll take it", "we will take it", "accept", "confirm", "deal")
+_BOOK_WORDS = ("book it", "book us", "we'll take it", "we will take it", "accept", "confirm", "deal")
 
 
 def _find_mc(text: str) -> tuple[Optional[str], Optional[str]]:
@@ -57,12 +59,14 @@ def _match_lane(text: str, open_loads: list[Load]) -> Optional[str]:
 def _intent(lower: str, rate: Optional[float], thread: Optional[ThreadView]) -> Intent:
     if any(w in lower for w in _UNRELATED_WORDS):
         return Intent.UNRELATED
-    if any(w in lower for w in _PASS_WORDS):
-        return Intent.PASSES
+    if any(w in lower for w in _DECLINE_WORDS):
+        return Intent.DECLINES
     if rate is not None:
         if thread is not None and thread.state in (ThreadState.RATE_SENT, ThreadState.RATE_RECEIVED):
             return Intent.CHANGES_RATE
         return Intent.OFFERS_RATE
+    if any(w in lower for w in _BOOK_WORDS):
+        return Intent.WANTS_TO_BOOK
     if any(w in lower for w in _RATE_ASK_WORDS):
         return Intent.ASKS_OUR_RATE
     if any(w in lower for w in _DETAIL_WORDS):
@@ -95,22 +99,27 @@ class RegexBaseline:
         rate, rate_evidence = _find_rate(email.body)
         intent = _intent(lower, rate, thread)
 
-        if intent in (Intent.UNRELATED, Intent.PASSES):
-            action = Action.NO_ACTION
+        our_rate = None
+        if intent == Intent.UNRELATED:
+            action = Action.UNRELATED
         elif several or mc is None or load_id is None or any(w in lower for w in _BOOK_WORDS):
             action = Action.HAND_TO_REP
-        elif load_id not in open_ids:
+        elif intent == Intent.DECLINES:
             action = Action.CLOSE_THREAD
+        elif load_id not in open_ids:
+            action = Action.SEND_LOAD_UNAVAILABLE
         elif intent in (Intent.OFFERS_RATE, Intent.CHANGES_RATE):
             action = Action.RECORD_RATE
         elif intent == Intent.ASKS_OUR_RATE:
             action = Action.SEND_RATE
+            load = self.loads.get(load_id)
+            our_rate = float(load.target_rate) if load else None  # the baseline never goes above target
         else:
             action = Action.SEND_DETAILS
 
         proposal = Proposal(
             email_id=email.id, load_id=load_id, mc_number=mc, rate_usd=rate, intent=intent,
-            action=action, claude_action=action,
+            action=action, claude_action=action, our_rate_usd=our_rate,
             evidence={"mc_number": mc_evidence, "rate": rate_evidence},
         )
         return apply_checks(proposal, email, self.loads, self.carriers, thread)

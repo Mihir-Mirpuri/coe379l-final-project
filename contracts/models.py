@@ -30,6 +30,7 @@ class Load:
     status: str  # LoadStatus value
     target_rate: Decimal
     max_rate: Decimal
+    booked_mc_number: Optional[str] = None  # the carrier that won the load; set only when status is booked
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ class Proposal:
     intent: Intent
     action: Action
     claude_action: Action
+    our_rate_usd: Optional[float] = None  # the rate we would offer; only used by send_rate
     evidence: dict = field(default_factory=lambda: {"mc_number": None, "rate": None})
     check_failures: list[str] = field(default_factory=list)
 

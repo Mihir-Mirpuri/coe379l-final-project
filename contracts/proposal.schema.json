@@ -4,15 +4,19 @@
   "description": "What extract() returns for one email. Half A produces it; Half B's worker consumes it.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["email_id", "load_id", "mc_number", "rate_usd", "intent", "action", "claude_action", "evidence", "check_failures"],
+  "required": ["email_id", "load_id", "mc_number", "rate_usd", "intent", "action", "claude_action", "our_rate_usd", "evidence", "check_failures"],
   "properties": {
     "email_id": { "type": "string" },
     "load_id": { "type": ["string", "null"] },
     "mc_number": { "type": ["string", "null"], "pattern": "^[0-9]{1,8}$" },
     "rate_usd": { "type": ["number", "null"] },
-    "intent": { "enum": ["wants_details", "asks_our_rate", "offers_rate", "changes_rate", "passes", "unrelated"] },
-    "action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "hand_to_rep", "no_action"] },
-    "claude_action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "hand_to_rep", "no_action"] },
+    "intent": { "enum": ["wants_details", "asks_our_rate", "offers_rate", "changes_rate", "declines", "wants_to_book", "unrelated"] },
+    "action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "send_load_unavailable", "hand_to_rep", "unrelated_email_for_triage_agent"] },
+    "claude_action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "send_load_unavailable", "hand_to_rep", "unrelated_email_for_triage_agent"] },
+    "our_rate_usd": {
+      "type": ["number", "null"],
+      "description": "The rate we would offer on send_rate. The gate checks it against max_rate (R7)."
+    },
     "evidence": {
       "type": "object",
       "additionalProperties": false,
@@ -36,7 +40,9 @@
           "load_not_in_loads",
           "rate_not_number",
           "rate_out_of_range",
-          "rate_not_in_email"
+          "rate_not_in_email",
+          "our_rate_missing",
+          "load_not_open"
         ]
       }
     }

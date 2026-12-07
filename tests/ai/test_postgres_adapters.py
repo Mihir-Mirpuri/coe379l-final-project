@@ -23,12 +23,13 @@ def test_postgres_adapters(conn):
 
     mail, loads, carriers = PostgresMail(conn), PostgresLoads(conn), PostgresCarriers(conn)
     unread = mail.fetch_unread()
-    assert len(unread) == 60
+    assert len(unread) == 200
     mail.mark_read(unread[0].id)
-    assert len(mail.fetch_unread()) == 59
+    assert len(mail.fetch_unread()) == 199
     mail.send("dispatch@apexfreightllc.com", "s", "b", unread[0].conversation_id)
     assert loads.get("LD-8845").status == "booked"
-    assert len(loads.list_open()) == 7
+    assert len(loads.list_open()) == 9
+    assert loads.get("LD-8845").booked_mc_number == "541123"
     assert "dispatch@apexfreightllc.com" in carriers.get("948210").dispatch_emails
 
 
