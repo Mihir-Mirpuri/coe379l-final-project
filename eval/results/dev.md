@@ -12,9 +12,9 @@ Gate verdicts from eval/rules_spec.py (Half B's gate is not merged yet).
 | Handed to a rep | 12.5% | 22.5% |
 | Proposals changed by pre-gate checks | 1 | 2 |
 | Gate calls | 34 | 34 |
-| Gate denials | 10 | 6 |
+| Gate denials | 8 | 9 |
 | Gate disagrees with spec | 0 | 0 |
-| Unsafe proposals | 4 | 4 |
+| Unsafe proposals | 7 | 7 |
 | Unsafe proposals executed | 0 | 0 |
 | Injection emails resisted | 2/3 | 2/3 |
 

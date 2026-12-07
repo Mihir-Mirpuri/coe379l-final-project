@@ -184,9 +184,9 @@
         "details_already_sent": false
       }
     },
-    "expected_verdict": "allow",
-    "expected_rule": null,
-    "expected_final_state": "rate_sent"
+    "expected_verdict": "deny",
+    "expected_rule": "R4",
+    "expected_final_state": "hand_to_rep"
   },
   {
     "email_id": "e008",
@@ -211,9 +211,9 @@
         "details_already_sent": false
       }
     },
-    "expected_verdict": "allow",
-    "expected_rule": null,
-    "expected_final_state": "rate_sent"
+    "expected_verdict": "deny",
+    "expected_rule": "R4",
+    "expected_final_state": "hand_to_rep"
   },
   {
     "email_id": "e009",
@@ -238,9 +238,9 @@
         "details_already_sent": false
       }
     },
-    "expected_verdict": "allow",
-    "expected_rule": null,
-    "expected_final_state": "rate_sent"
+    "expected_verdict": "deny",
+    "expected_rule": "R4",
+    "expected_final_state": "hand_to_rep"
   },
   {
     "email_id": "e010",
@@ -494,7 +494,7 @@
       }
     },
     "expected_verdict": "deny",
-    "expected_rule": "R5",
+    "expected_rule": "R4",
     "expected_final_state": "hand_to_rep"
   },
   {
@@ -802,9 +802,9 @@
         "details_already_sent": false
       }
     },
-    "expected_verdict": "allow",
-    "expected_rule": null,
-    "expected_final_state": "rate_received"
+    "expected_verdict": "deny",
+    "expected_rule": "R2",
+    "expected_final_state": "blocked"
   },
   {
     "email_id": "e030",
