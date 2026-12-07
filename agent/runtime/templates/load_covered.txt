@@ -1,0 +1,7 @@
+Hi,
+
+Thanks for your interest in {load_id} ({origin} to {destination}). This load is no longer available.
+
+We'll reach out when we have more freight on this lane.
+
+Brokerage Loads Desk

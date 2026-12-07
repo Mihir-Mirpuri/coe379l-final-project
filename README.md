@@ -156,7 +156,33 @@ The Lean tests (`tests/runtime/test_gate_lean.py` and `tests/runtime/test_gate_t
 
 ### Run the worker
 
-TODO (needs Postgres via docker compose).
+```
+python -m agent.runtime.worker --memory --once     # seed files, FakeExtractor, in-memory store; no database
+python scripts/seed.py --reset                     # Postgres: load the seed data first
+python -m agent.runtime.worker --once              # one pass over the inbox in Postgres (DATABASE_URL)
+python -m agent.runtime.worker --claude            # keep polling, with the real Claude extractor
+```
+
+The worker lives in `agent/runtime/`:
+
+- `worker.py`: one loop, one email at a time. Insert the email, call `extract()`, find or create the
+  thread for (load, MC), move it to `awaiting_reply` (saving `prior_state` and `awaiting_since`),
+  build the facts, ask the gate, then on allow log `intent`, execute, update the thread, log `done`,
+  and mark the email read. Emails with no real load or carrier open no thread and are logged as `triage`.
+- `facts.py`: the gate request, built from the database and adapters, never from the email text.
+- `executor.py` and `templates/`: the three emails (details, rate offer, load covered), filled only
+  from the `loads` row. A rate offer always quotes `target_rate`.
+- `timeout.py`: a thread in `awaiting_reply` for 5 minutes or more goes to `hand_to_rep`.
+- Crash recovery: on start, and after any error while acting, an `intent` with no `done` moves its
+  thread to `hand_to_rep` and logs `recovery`; nothing is resent. An email that already has a final
+  log row is never processed twice.
+- `store.py`: all writes to `emails`, `email_threads` and `action_log` (insert-only), in memory or Postgres.
+
+Tests: `tests/runtime/test_worker.py` runs the worker with a scripted extractor that proposes unsafe
+actions on purpose (details twice, a blocked or inactive carrier, after a rep took over, a booked
+load, rate before details), plus the timeout with a fake clock and crash recovery.
+`tests/runtime/test_worker_postgres.py` runs the full seeded inbox through Postgres when
+`DATABASE_URL` is set.
 
 ### Verification
 

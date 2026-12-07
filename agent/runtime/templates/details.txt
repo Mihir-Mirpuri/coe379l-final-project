@@ -1,0 +1,11 @@
+Hi,
+
+Thanks for reaching out about {load_id}. Here are the details:
+
+Lane: {origin} to {destination}
+Equipment: {equipment}
+Pickup date: {pickup_date}
+
+Reply with your rate and MC number if you'd like to run it.
+
+Brokerage Loads Desk

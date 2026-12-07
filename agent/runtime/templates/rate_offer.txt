@@ -1,0 +1,7 @@
+Hi,
+
+For {load_id} ({origin} to {destination}, {equipment}, pickup {pickup_date}) we can pay {rate} all in.
+
+Let us know if that works for you.
+
+Brokerage Loads Desk
