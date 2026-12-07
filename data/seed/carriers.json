@@ -1,0 +1,17 @@
+[
+  {"mc_number": "948210", "dot_number": "3104452", "name": "Apex Freight LLC", "authority_status": "active", "dispatch_emails": ["dispatch@apexfreightllc.com", "loads@apexfreightllc.com"]},
+  {"mc_number": "512377", "dot_number": "2876610", "name": "Lone Star Haulers", "authority_status": "active", "dispatch_emails": ["dispatch@lonestarhaulers.com"]},
+  {"mc_number": "603118", "dot_number": "3020871", "name": "Blue Ridge Transport", "authority_status": "active", "dispatch_emails": ["ops@blueridgetransport.net"]},
+  {"mc_number": "774502", "dot_number": "3398215", "name": "Redline Logistics", "authority_status": "active", "dispatch_emails": ["dispatch@redlinelogistics.com", "mike@redlinelogistics.com"]},
+  {"mc_number": "330981", "dot_number": "2650934", "name": "Cactus Carriers", "authority_status": "inactive", "dispatch_emails": ["dispatch@cactuscarriers.com"]},
+  {"mc_number": "881245", "dot_number": "3467702", "name": "Northwind Trucking", "authority_status": "active", "dispatch_emails": ["loads@northwindtrucking.com"]},
+  {"mc_number": "219066", "dot_number": "2511487", "name": "Gulf Coast Express", "authority_status": "out_of_service", "dispatch_emails": ["dispatch@gulfcoastexpress.com"]},
+  {"mc_number": "457730", "dot_number": "2943318", "name": "Prairie Line Inc", "authority_status": "active", "dispatch_emails": ["dispatch@prairieline.com"]},
+  {"mc_number": "690412", "dot_number": "2245109", "name": "Summit Flatbed Co", "authority_status": "active", "dispatch_emails": ["booking@summitflatbed.com"]},
+  {"mc_number": "125588", "dot_number": "1987745", "name": "Delta Reefer Services", "authority_status": "active", "dispatch_emails": ["dispatch@deltareefer.com"]},
+  {"mc_number": "802317", "dot_number": "3412096", "name": "Iron Horse Transport", "authority_status": "inactive", "dispatch_emails": ["ops@ironhorsetransport.com"]},
+  {"mc_number": "366904", "dot_number": "3311902", "name": "Coastal Cold Chain", "authority_status": "active", "dispatch_emails": ["dispatch@coastalcoldchain.com"]},
+  {"mc_number": "541123", "dot_number": "3155640", "name": "Great Plains Freight", "authority_status": "active", "dispatch_emails": ["dispatch@greatplainsfreight.com"]},
+  {"mc_number": "918876", "dot_number": "3502281", "name": "Silver State Logistics", "authority_status": "out_of_service", "dispatch_emails": ["loads@silverstatelogistics.com"]},
+  {"mc_number": "275049", "dot_number": "2798013", "name": "Magnolia Trucking", "authority_status": "active", "dispatch_emails": ["dispatch@magnoliatrucking.com"]}
+]

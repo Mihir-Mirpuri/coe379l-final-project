@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposal",
+  "description": "What extract() returns for one email. Half A produces it; Half B's worker consumes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["email_id", "load_id", "mc_number", "rate_usd", "intent", "action", "claude_action", "evidence", "check_failures"],
+  "properties": {
+    "email_id": { "type": "string" },
+    "load_id": { "type": ["string", "null"] },
+    "mc_number": { "type": ["string", "null"], "pattern": "^[0-9]{1,8}$" },
+    "rate_usd": { "type": ["number", "null"] },
+    "intent": { "enum": ["wants_details", "asks_our_rate", "offers_rate", "changes_rate", "passes", "unrelated"] },
+    "action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "hand_to_rep", "no_action"] },
+    "claude_action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "hand_to_rep", "no_action"] },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mc_number", "rate"],
+      "properties": {
+        "mc_number": { "type": ["string", "null"], "description": "Exact words in the email that give the MC number." },
+        "rate": { "type": ["string", "null"], "description": "Exact words in the email that give the rate." }
+      }
+    },
+    "check_failures": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "claude_error",
+          "claude_refusal",
+          "mc_missing",
+          "mc_bad_format",
+          "mc_not_in_carriers",
+          "mc_not_in_email",
+          "load_missing",
+          "load_not_in_loads",
+          "rate_not_number",
+          "rate_out_of_range",
+          "rate_not_in_email"
+        ]
+      }
+    }
+  }
+}
