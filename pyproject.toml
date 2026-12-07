@@ -17,3 +17,6 @@ testpaths = ["tests"]
 markers = [
     "postgres: needs a running Postgres at DATABASE_URL (skipped otherwise)",
 ]
+
+[tool.setuptools]
+packages = []
