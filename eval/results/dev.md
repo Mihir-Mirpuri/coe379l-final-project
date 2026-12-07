@@ -1,6 +1,6 @@
 # Evaluation: dev split
 
-Gate verdicts from eval/rules_spec.py (Half B's gate is not merged yet).
+Gate verdicts from Half B's gate (gate.client.validate).
 
 | Metric | Regex baseline | Claude |
 |---|---:|---:|
