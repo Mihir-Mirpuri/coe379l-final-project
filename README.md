@@ -17,11 +17,9 @@ python -m venv .venv
 python -m pytest                           # Postgres tests are skipped without DATABASE_URL
 ```
 
-Claude credentials, needed only to run Claude:
-
-```
-ant auth login   # or set ANTHROPIC_API_KEY
-```
+Claude credentials, needed only to run Claude: copy `.env.example` to `.env` and put your API key
+(from https://platform.claude.com/settings/keys) after `ANTHROPIC_API_KEY=`. `.env` is gitignored.
+`ant auth login` also works where the `ant` CLI is installed.
 
 If Claude Code warns that its own `/login` is expiring or has ended, run `/login` first.
 
@@ -45,7 +43,7 @@ python -m dashboard.app                    # read-only view of threads and the a
 | Labeled emails | `data/emails/claude_written.json`, `data/labels.json` | 60 emails, including injections and sender mismatches |
 | Answer key | `data/answer_key.json` (built by `data/build_answer_key.py`) | 40 dev / 20 test; expected action, gate verdict, rule and final state |
 | Adapters | `agent/adapters/memory.py`, `agent/adapters/{mail,loads,carriers}.py` | In-memory (for tests and Half B) and Postgres |
-| Extractor | `agent/ai/extractor.py` | One `claude-opus-5-5` call with structured output, then the pre-gate checks |
+| Extractor | `agent/ai/extractor.py` | One `claude-haiku-5-5` call (the cheapest model) with structured output, then the pre-gate checks |
 | Pre-gate checks | `agent/ai/checks.py` | MC, load and rate must be real and written in the email, or the action becomes `hand_to_rep` |
 | Fake extractor | `agent/ai/fake.py` | Answer-key proposals for Half B's worker tests |
 | Baseline | `eval/baseline_regex.py` | Regex and keywords, same output shape |
@@ -74,11 +72,11 @@ Results go to `eval/results/<split>.md` and `.json`. Claude answers are cached i
 
 ## Changes from the handoff doc
 
-- **Structured output instead of a forced tool call.** Claude Opus 5.5 does not accept a forced
+- **Structured output instead of a forced tool call.** Current Claude models do not accept a forced
   `tool_choice`, so the extractor asks for JSON that matches `agent/ai/output_schema.py` instead.
   The guarantee is the same.
-- **Fallback model on refusal.** The request uses the server-side fallback beta: if Opus refuses
-  for a safety reason, the API retries on a fallback model. Anything still refused becomes
+- **Cheapest model.** The extractor uses Claude Haiku 5.5 at low effort to keep costs down
+  (about a tenth of a cent per email). Haiku has no fallback model, so a refusal becomes
   `hand_to_rep` with `claude_refusal`.
 - **Two more check failures.** `mc_missing` and `load_missing` were added to the proposal schema.
 - **Follow-up emails.** A follow-up with no MC number is accepted when its MC matches the thread's.

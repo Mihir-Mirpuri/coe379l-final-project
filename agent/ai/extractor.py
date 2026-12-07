@@ -26,12 +26,11 @@ from contracts.models import Email, Load, Proposal, ThreadView
 
 log = logging.getLogger(__name__)
 
-MODEL = "claude-opus-5-5"
-EFFORT = "medium"
+# Claude Haiku 5.5: the cheapest current model ($0.10 / $0.50 per million input / output tokens).
+MODEL = "claude-haiku-5-5"
+EFFORT = "low"  # extraction is a short, simple task; low effort keeps thinking (and cost) small
 MAX_TOKENS = 8000
 TIMEOUT_SECONDS = 60.0
-# On a safety refusal the API re-runs the request on a fallback model it picks by category.
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class ClaudeFailure(Exception):
@@ -80,11 +79,9 @@ class Extractor:
             return json.loads(cache_path.read_text(encoding="utf-8"))
 
         try:
-            response = self.client.beta.messages.create(
+            response = self.client.messages.create(
                 model=self.model,
                 max_tokens=MAX_TOKENS,
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
                 system=SYSTEM_PROMPT,
                 output_config={
                     "effort": EFFORT,
