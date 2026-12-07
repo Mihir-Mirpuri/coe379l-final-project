@@ -184,6 +184,18 @@ load, rate before details), plus the timeout with a fake clock and crash recover
 `tests/runtime/test_worker_postgres.py` runs the full seeded inbox through Postgres when
 `DATABASE_URL` is set.
 
+### Demo
+
+```
+bash scripts/demo.sh           # real Claude (cached after the first run) and the Lean gate
+bash scripts/demo.sh --fake    # no API key needed
+```
+
+Needs Postgres at `DATABASE_URL` and, for the Lean gate, `bash gate/build.sh` first. It resets the
+database, runs the worker on two emails and prints what Claude proposed, what the gate decided and
+what was sent: an active carrier asking for details (allowed, reply sent) and an inactive carrier
+asking for the same (denied by R2, thread blocked, nothing sent), then the action log.
+
 ### Verification
 
 The following are checked by machine:
