@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS email_threads (
                                                    'hand_to_rep', 'blocked', 'closed')),
     prior_state     TEXT CHECK (prior_state IN ('awaiting_reply', 'details_sent', 'rate_sent', 'rate_received',
                                                 'hand_to_rep', 'blocked', 'closed')),
-    awaiting_since  TIMESTAMPTZ,
+    awaiting_since  TIMESTAMPTZ DEFAULT now(),
     details_sent    BOOLEAN NOT NULL DEFAULT false,
     latest_rate     NUMERIC(10, 2),
     UNIQUE (load_id, mc_number)
@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS action_log (
     log_id           BIGSERIAL PRIMARY KEY,
     email_id         TEXT,
     thread_id        BIGINT,
+    intent_id        BIGINT REFERENCES action_log (log_id),
     kind             TEXT NOT NULL CHECK (kind IN ('intent', 'done', 'denied', 'timeout', 'triage', 'recovery')),
     proposed_action  TEXT,
     verdict          TEXT CHECK (verdict IN ('allow', 'deny')),
