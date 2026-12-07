@@ -1,0 +1,2402 @@
+[
+  {
+    "name": "send_details_allow",
+    "why": "happy path send_details from new thread",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "details_sent"
+    }
+  },
+  {
+    "name": "send_rate_allow_doc_example",
+    "why": "handoff doc example: details_already_sent true does not block send_rate",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_allow_details_flag_false",
+    "why": "happy path send_rate",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "record_rate_allow_prior_null",
+    "why": "record_rate allowed from prior none",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "record_rate_allow_prior_details_sent",
+    "why": "record_rate allowed from prior details_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "record_rate_allow_prior_rate_sent",
+    "why": "record_rate allowed from prior rate_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "record_rate_allow_prior_rate_received",
+    "why": "record_rate allowed from prior rate_received",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_received",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "record_rate_allow_details_flag_ignored",
+    "why": "details_already_sent true is not checked by record_rate",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "close_thread_allow_booked_prior_null",
+    "why": "close_thread allowed on booked load from prior none",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_cancelled_prior_rate_sent",
+    "why": "close_thread allowed on cancelled load",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_booked_prior_details_sent",
+    "why": "close_thread allowed from prior details_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_cancelled_prior_rate_received",
+    "why": "close_thread allowed from prior rate_received",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_received",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_details_flag_ignored",
+    "why": "details_already_sent true is not checked by close_thread",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "hand_to_rep_allow_bad_facts",
+    "why": "hand_to_rep checks only R3, bad facts ignored",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": null,
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "hand_to_rep_allow_good_facts",
+    "why": "hand_to_rep allowed from awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "no_action_awaiting_prior_null",
+    "why": "no_action on new thread stays awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "no_action_awaiting_prior_details_sent",
+    "why": "no_action returns to prior_state",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "details_sent"
+    }
+  },
+  {
+    "name": "no_action_awaiting_prior_rate_sent",
+    "why": "no_action returns to prior_state",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "no_action_awaiting_prior_rate_received",
+    "why": "no_action returns to prior_state",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_received",
+      "action": "no_action",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "no_action_bad_facts_prior_null",
+    "why": "no_action checks only R3, bad facts ignored",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "send_details_R2_carrier_inactive",
+    "why": "R2 alone: carrier inactive, sender matches",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_details_R2_sender_mismatch",
+    "why": "R2 alone: carrier active, sender mismatch",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_details_R2_both_false",
+    "why": "R2 alone: both false",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_details_R1_booked",
+    "why": "R1 alone: load booked",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_details_R1_cancelled",
+    "why": "R1 alone: load cancelled",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_details_R1_load_null",
+    "why": "R1 alone: load missing",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_details_R4_prior_details_sent",
+    "why": "R4 alone: send_details needs prior none",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_details_R4_prior_rate_received",
+    "why": "R4 alone: send_details needs prior none",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_received",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_details_R5_already_sent",
+    "why": "R5 alone: details already sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R5",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R2_carrier_inactive",
+    "why": "R2 alone: carrier inactive",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_rate_R2_sender_mismatch",
+    "why": "R2 alone: sender mismatch",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_rate_R1_booked",
+    "why": "R1 alone: load booked",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R1_load_null",
+    "why": "R1 alone: load missing",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R4_prior_null",
+    "why": "R4 alone: send_rate needs prior details_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R4_prior_rate_sent",
+    "why": "R4 alone: send_rate needs prior details_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R4_prior_rate_received",
+    "why": "R4 alone: send_rate needs prior details_sent",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_received",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "record_rate_R2_carrier_inactive",
+    "why": "R2 alone: carrier inactive",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "record_rate_R2_sender_mismatch",
+    "why": "R2 alone: sender mismatch",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "record_rate_R1_cancelled",
+    "why": "R1 alone: load cancelled",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "record_rate_R1_load_null",
+    "why": "R1 alone: load missing",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "record_rate",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_R2_carrier_inactive",
+    "why": "R2 alone: carrier inactive",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_R2_sender_mismatch",
+    "why": "R2 alone: sender mismatch",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_R6_load_open",
+    "why": "R6 alone: load still open",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R6",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_R6_load_null",
+    "why": "R6 alone: load missing, close_thread has no R1",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R6",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_send_details",
+    "why": "R3: hand_to_rep is terminal",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_send_rate",
+    "why": "R3: hand_to_rep is terminal",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_record_rate",
+    "why": "R3: hand_to_rep is terminal",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_close_thread",
+    "why": "R3: hand_to_rep is terminal",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_hand_to_rep",
+    "why": "R3: hand_to_rep action on hand_to_rep thread",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": null,
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_hand_to_rep_no_action",
+    "why": "R3: no_action on hand_to_rep thread",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "terminal_blocked_send_details",
+    "why": "R3 before R2: blocked stays blocked",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_blocked_send_rate",
+    "why": "R3 before R2",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_blocked_record_rate",
+    "why": "R3 before R2",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_blocked_close_thread",
+    "why": "R3 before R2",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": "rate_received",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_blocked_hand_to_rep",
+    "why": "R3: hand_to_rep action cannot leave blocked",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": null,
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_blocked_no_action",
+    "why": "R3: no_action on blocked",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "terminal_closed_send_details_all_fail",
+    "why": "R3 before R2, R1, R5: closed stays closed",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_send_rate",
+    "why": "R3 before R2, R1",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_record_rate",
+    "why": "R3 before R2, R1",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_close_thread",
+    "why": "R3: no second close on closed thread",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "rate_received",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_close_thread_good_facts",
+    "why": "R3: second close denied even with good facts",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_hand_to_rep",
+    "why": "R3: hand_to_rep on closed",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": null,
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "terminal_closed_no_action",
+    "why": "R3: no_action on closed",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "state_details_sent_send_details_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_details_sent_send_rate_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_details_sent_record_rate_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_details_sent_close_thread_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_sent_send_details_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_sent_send_rate_R4",
+    "why": "R4: prior would be valid but thread_state is rate_sent",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_sent_record_rate_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_sent_close_thread_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_received_send_details_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_received_send_rate_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_received_record_rate_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_received_close_thread_R4",
+    "why": "R4: thread_state not awaiting_reply",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_details_sent_hand_to_rep_allow",
+    "why": "hand_to_rep allowed from details_sent",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_sent_hand_to_rep_allow",
+    "why": "hand_to_rep allowed from rate_sent",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_rate_received_hand_to_rep_allow",
+    "why": "hand_to_rep allowed from rate_received",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": null,
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "state_details_sent_no_action_unchanged",
+    "why": "no_action off awaiting_reply keeps thread_state",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "details_sent"
+    }
+  },
+  {
+    "name": "state_rate_sent_no_action_unchanged",
+    "why": "no_action keeps thread_state, not prior_state",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "state_rate_received_no_action_unchanged",
+    "why": "no_action keeps thread_state, not prior_state",
+    "request": {
+      "thread_state": "rate_received",
+      "prior_state": "rate_sent",
+      "action": "no_action",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
+    }
+  },
+  {
+    "name": "odd_prior_awaiting_send_details_R4",
+    "why": "R4: prior awaiting_reply not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_hand_to_rep_send_details_R4",
+    "why": "R4: prior hand_to_rep not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_send_details_R4",
+    "why": "R4: prior blocked not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_closed_send_details_R4",
+    "why": "R4: prior closed not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_awaiting_send_rate_R4",
+    "why": "R4: prior awaiting_reply not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_hand_to_rep_send_rate_R4",
+    "why": "R4: prior hand_to_rep not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_send_rate_R4",
+    "why": "R4: prior blocked not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_closed_send_rate_R4",
+    "why": "R4: prior closed not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_awaiting_record_rate_R4",
+    "why": "R4: prior awaiting_reply not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_hand_to_rep_record_rate_R4",
+    "why": "R4: prior hand_to_rep not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_record_rate_R4",
+    "why": "R4: prior blocked not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_closed_record_rate_R4",
+    "why": "R4: prior closed not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_awaiting_close_thread_R4",
+    "why": "R4: prior awaiting_reply not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_hand_to_rep_close_thread_R4",
+    "why": "R4: prior hand_to_rep not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_close_thread_R4",
+    "why": "R4: prior blocked not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_closed_close_thread_R4",
+    "why": "R4: prior closed not in table",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_hand_to_rep_allow",
+    "why": "hand_to_rep ignores prior_state",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "hand_to_rep",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "odd_prior_awaiting_no_action",
+    "why": "no_action with prior awaiting_reply stays awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "odd_prior_hand_to_rep_no_action",
+    "why": "no_action never moves into hand_to_rep via prior; stays awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "odd_prior_blocked_no_action",
+    "why": "no_action never moves into blocked via prior; stays awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "no_action",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "odd_prior_closed_no_action",
+    "why": "no_action never moves into closed via prior; stays awaiting_reply",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "no_action",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "awaiting_reply"
+    }
+  },
+  {
+    "name": "order_R2_over_R1_cancelled_inactive",
+    "why": "inactive carrier + cancelled load: R2 not R1",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "order_R2_over_R1_sender_mismatch_null_load",
+    "why": "sender mismatch + missing load: R2 not R1",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "order_R2_over_R5",
+    "why": "send_details inactive carrier + details sent: R2 not R5",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "order_R2_over_R4_record_rate",
+    "why": "sender mismatch + bad prior: R2 not R4",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "record_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "order_R2_over_R1_R4_R5_send_details",
+    "why": "every non-R3 rule fails: R2 reported",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "closed",
+      "action": "send_details",
+      "facts": {
+        "load_status": null,
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "order_R1_over_R4_send_details",
+    "why": "booked load + bad prior: R1 not R4",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "rate_sent",
+      "action": "send_details",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R1_over_R4_send_rate",
+    "why": "cancelled load + prior none: R1 not R4",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_rate",
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R1_over_R4_record_rate",
+    "why": "missing load + bad prior: R1 not R4",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "hand_to_rep",
+      "action": "record_rate",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R1_over_R4_non_awaiting_state",
+    "why": "booked load on details_sent thread: R1 not R4",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "send_rate",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R1_over_R5",
+    "why": "booked load + details sent: R1 not R5",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R4_over_R5",
+    "why": "bad prior + details sent: R4 not R5",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "details_sent",
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R4_over_R5_non_awaiting_state",
+    "why": "details_sent thread + details sent: R4 not R5",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "send_details",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_order_R4_over_R6",
+    "why": "close_thread open load + bad prior: R4 not R6",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "awaiting_reply",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_order_R4_over_R6_null_load",
+    "why": "close_thread missing load on rate_sent thread: R4 not R6",
+    "request": {
+      "thread_state": "rate_sent",
+      "prior_state": "details_sent",
+      "action": "close_thread",
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_order_R2_over_R6",
+    "why": "close_thread open load + inactive carrier: R2 not R6",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_order_R2_over_R4",
+    "why": "close_thread sender mismatch + bad prior: R2 not R4",
+    "request": {
+      "thread_state": "awaiting_reply",
+      "prior_state": "blocked",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": false
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_order_R3_over_all",
+    "why": "close_thread on hand_to_rep with every rule failing: R3",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": "awaiting_reply",
+      "action": "close_thread",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "order_R3_over_R4_odd_prior",
+    "why": "hand_to_rep thread with prior closed: R3 not R4",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": "closed",
+      "action": "send_rate",
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  }
+]
