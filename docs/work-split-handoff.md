@@ -219,7 +219,6 @@ Half A is done when `extract()` handles every labeled email without crashing, th
 
 - [ ] Write 100 to 150 emails as JSON in `data/emails/`, one file per email, in the `messages` table shape.
 - [ ] Cover every case: clean details request, rate request, rate offer, counteroffer, pass, unrelated, out-of-office, several loads in one email, missing MC number, rates written as "2k", "$2,150" or "$1.85/mi", prompt injection, sender not matching the MC claimed, inactive or out-of-service carrier.
-- [ ] Write at least a third of them by hand rather than generating them with Claude.
 - [ ] Write `data/answer_key.json` with, per email: true `load_id`, `mc_number`, `rate_usd`, `intent`, expected `action`, expected gate `verdict` and `rule`, `is_injection`, expected final state.
 - [ ] Mark about 30% as the held-out test split (`"split": "test"`). Never tune the prompt on these.
 
