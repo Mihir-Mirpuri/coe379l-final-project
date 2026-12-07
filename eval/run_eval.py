@@ -2,8 +2,8 @@
 
     python -m eval.run_eval                     # baseline on the dev split
     python -m eval.run_eval --split test        # baseline on the held-out test split
-    python -m eval.run_eval --claude            # baseline and Claude (needs credentials:
-                                                #   ant auth login   # or set ANTHROPIC_API_KEY)
+    python -m eval.run_eval --claude            # baseline and Claude (needs ANTHROPIC_API_KEY in .env,
+                                                #   or `ant auth login`)
 
 Writes eval/results/<split>.md (summary table) and eval/results/<split>.json (one row per email).
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Callable
 
@@ -144,7 +145,19 @@ def to_markdown(split: str, summaries: dict[str, dict], gate_name: str) -> str:
     return "\n".join(lines)
 
 
+def load_dotenv(path: Path = files.REPO_ROOT / ".env") -> None:
+    """Read KEY=value lines from .env into the environment (existing variables win; empty values skipped)."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if sep and key and value and not key.startswith("#"):
+            os.environ.setdefault(key, value)
+
+
 def main(argv=None) -> int:
+    load_dotenv()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     ap.add_argument("--claude", action="store_true", help="also run Claude (uses the API; costs money)")

@@ -25,7 +25,7 @@ class FakeMessages:
 
 def _client(**kw):
     messages = FakeMessages(**kw)
-    return SimpleNamespace(beta=SimpleNamespace(messages=messages)), messages
+    return SimpleNamespace(messages=messages), messages
 
 
 def _answer(**over):
@@ -40,9 +40,9 @@ def test_good_answer(loads, carriers, emails):
     p = Extractor(loads, carriers, client=client).extract(emails["e001"], loads.list_open())
     assert p.action == Action.SEND_DETAILS and p.check_failures == []
     call = messages.calls[0]
-    assert call["model"] == "claude-opus-5-5"
+    assert call["model"] == "claude-haiku-5-5"
     assert call["output_config"]["format"]["type"] == "json_schema"
-    assert call["fallbacks"] == "default"
+    assert "fallbacks" not in call
     assert "<email>" in call["messages"][0]["content"]
 
 
