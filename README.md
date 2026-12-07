@@ -80,3 +80,88 @@ Results go to `eval/results/<split>.md` and `.json`. Claude answers are cached i
   `hand_to_rep` with `claude_refusal`.
 - **Two more check failures.** `mc_missing` and `load_missing` were added to the proposal schema.
 - **Follow-up emails.** A follow-up with no MC number is accepted when its MC matches the thread's.
+
+## Half B: proofs, gate and runtime
+
+### Install Lean
+
+Lean is installed with elan. The toolchain version is pinned in `lean/lean-toolchain` (v4.36.0), and elan downloads it the first time you build.
+
+Windows (PowerShell). The `-ExecutionPolicy Bypass` flag is needed because Windows blocks downloaded scripts by default:
+
+```
+curl -O --location https://elan.lean-lang.org/elan-init.ps1
+powershell -ExecutionPolicy Bypass -f elan-init.ps1
+```
+
+Linux / macOS:
+
+```
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+```
+
+Open a new terminal afterwards so `lake` and `lean` are on your PATH (they live in `~/.elan/bin`).
+
+### Build and check the proofs
+
+```
+cd lean
+lake build
+```
+
+If this passes, every proof checked. There should be no `sorry` anywhere in `lean/`, and CI fails if there is one.
+
+The files in `lean/Gate/`:
+
+- `States.lean` has the thread states, actions, load statuses and rules, matching `contracts/enums.py`.
+- `Transitions.lean` has the transition table as a `Step` relation.
+- `Validate.lean` has the gate (`validate`) and the rules R1 to R6.
+- `Trace.lean` models a run of one thread as a list of events.
+- `Theorems.lean` has the safety and liveness theorems.
+- `Json.lean` and `lean/Main.lean` are the command-line wrapper that reads a JSON request and prints a JSON result.
+
+The main theorems:
+
+- `validate_allow_iff`: the gate allows a request exactly when it is permitted.
+- `allow_step`: an allowed request is a valid transition.
+- `step_unique`: each transition has only one next state.
+- `deny_order`: a deny reports the first rule that failed, in the fixed order.
+- `T1` to `T6`: the safety and liveness properties from the proposal.
+- `terminal_stays`: a thread in `hand_to_rep`, `blocked` or `closed` never changes state.
+
+### Build the gate binary
+
+```
+bash gate/build.sh
+```
+
+This runs `lake build` and copies the binary to `gate/bin/validate` (`validate.exe` on Windows). On Windows, run it from Git Bash.
+
+Python calls the gate through `gate.validate(request)`. The environment variable `GATE_IMPL` picks which gate is used:
+
+- `GATE_IMPL=reference` (the default) uses `gate/reference.py`, a plain Python version of the same rules.
+- `GATE_IMPL=lean` runs `gate/bin/validate`. If the binary is missing, crashes, times out (2 seconds) or prints bad output, the request is denied.
+
+### Run the tests
+
+```
+python -m venv .venv
+source .venv/Scripts/activate     # Windows (Git Bash)
+source .venv/bin/activate         # Linux / macOS
+pip install -e ".[dev]"
+python -m pytest -q
+```
+
+The Lean tests (`tests/runtime/test_gate_lean.py` and `tests/runtime/test_gate_twin.py`) need the binary from `gate/build.sh`. Locally they are skipped if the binary is missing. In CI (where `CI` is set) a missing binary makes them fail instead. The twin test sends all 10,752 possible requests to the Lean gate and checks that every result matches `gate/reference.py`.
+
+### Run the worker
+
+TODO (needs Postgres via docker compose).
+
+### Verification
+
+The following are checked by machine:
+
+- `lake build` passes with no `sorry`.
+- The twin test: all 10,752 requests give the same result from the Lean gate and from `gate/reference.py`.
+- 150 independent scenario cases (normal and malformed requests) pass: 146 against both gates, and 4 raw-text cases against the Lean binary only.
