@@ -1,5 +1,9 @@
 name = "Gate"
-defaultTargets = ["Gate"]
+defaultTargets = ["Gate", "validate"]
 
 [[lean_lib]]
 name = "Gate"
+
+[[lean_exe]]
+name = "validate"
+root = "Main"
