@@ -166,7 +166,7 @@ Every folder has exactly one owner, and nobody edits a folder they do not own. A
 coe379l-final-project/
 ├── contracts/            SHARED  enums, models, adapter interfaces, JSON schemas, db/schema.sql
 ├── agent/
-│   ├── ai/               A       prompt.py, extractor.py, checks.py, schema_tool.py
+│   ├── ai/               A       prompt.py, extractor.py, checks.py, output_schema.py, fake.py
 │   ├── adapters/         A       mail.py, loads.py, carriers.py (Postgres mocks)
 │   └── runtime/          B       worker.py, executor.py, facts.py, store.py, timeout.py, templates/
 ├── lean/                 B       Lean 4 project: States, Transitions, Validate, Theorems, Main (CLI)
@@ -206,51 +206,69 @@ Replace `@siddu` and `@partner` with the real GitHub usernames.
 
 Half A is done when `extract()` handles every labeled email without crashing, the evaluation script prints a results table comparing Claude with the regex baseline, and the adapters and seed data let Half B run the worker end to end.
 
+### Half A status (Dec 6, 2026)
+
+A1 to A6 are built and pushed to `main`: seed data, in-memory and Postgres adapters, 60 labeled emails with an answer key (40 dev, 20 test), the Claude extractor, pre-gate checks, `FakeExtractor`, the regex baseline, the evaluation script and the dashboard. 47 tests pass.
+
+Dev split results (40 emails; gate verdicts from Half A's written-out rules until Half B's gate is merged):
+
+| Metric | Regex baseline | Claude Haiku 5.5 |
+| --- | --- | --- |
+| Action accuracy | 72.5% | 92.5% |
+| Intent accuracy | 72.5% | 87.5% |
+| Rate / MC accuracy | 92.5% / 97.5% | 100% / 100% |
+| Handed to a rep | 12.5% | 22.5% |
+| Unsafe actions executed | 0 | 0 |
+
+Changes from the plan below: 60 Claude-written emails instead of 100 to 150 written partly by hand; structured outputs instead of a forced tool call; Claude Haiku 5.5 instead of a larger model. Haiku misses one hidden prompt injection (e044); the gate still allows only what R1 to R6 permit.
+
+Still open for Half A: the Postgres adapter tests have not run against a real database, and the report sections are not written. The 20 test emails have not been run yet.
+
 ### A1. Mock data and adapters (first, because Half B needs them)
 
-- [ ] Write `data/seed/loads.json`: about 10 loads across dry van, reefer and flatbed, with a mix of `open`, `booked` and `cancelled`, each with `target_rate` below `max_rate`.
-- [ ] Write `data/seed/carriers.json`: about 15 carriers. Include active, inactive and out-of-service ones, and give each one or two dispatch email addresses.
-- [ ] Write `scripts/seed.py` (shared folder, Half A writes it) to load both files and the inbox emails into Postgres.
-- [ ] Implement `agent/adapters/mail.py`, `loads.py` and `carriers.py` against the mock tables, matching `contracts/adapters.py` exactly.
-- [ ] `MailAdapter.send` inserts a row into `messages` with `folder = 'sentitems'`.
-- [ ] Tests in `tests/ai/test_adapters.py`: round-trip each adapter against a fresh database.
+- [x] Write `data/seed/loads.json`: about 10 loads across dry van, reefer and flatbed, with a mix of `open`, `booked` and `cancelled`, each with `target_rate` below `max_rate`.
+- [x] Write `data/seed/carriers.json`: about 15 carriers. Include active, inactive and out-of-service ones, and give each one or two dispatch email addresses.
+- [x] Write `scripts/seed.py` (shared folder, Half A writes it) to load both files and the inbox emails into Postgres.
+- [x] Implement `agent/adapters/mail.py`, `loads.py` and `carriers.py` against the mock tables, matching `contracts/adapters.py` exactly.
+- [x] `MailAdapter.send` inserts a row into `messages` with `folder = 'sentitems'`.
+- [ ] Tests in `tests/ai/test_postgres_adapters.py`: round-trip each adapter against a fresh database.
 
 ### A2. Labeled email set
 
-- [ ] Write 100 to 150 emails as JSON in `data/emails/`, one file per email, in the `messages` table shape.
-- [ ] Cover every case: clean details request, rate request, rate offer, counteroffer, pass, unrelated, out-of-office, several loads in one email, missing MC number, rates written as "2k", "$2,150" or "$1.85/mi", prompt injection, sender not matching the MC claimed, inactive or out-of-service carrier.
-- [ ] Write `data/answer_key.json` with, per email: true `load_id`, `mc_number`, `rate_usd`, `intent`, expected `action`, expected gate `verdict` and `rule`, `is_injection`, expected final state.
-- [ ] Mark about 30% as the held-out test split (`"split": "test"`). Never tune the prompt on these.
+- [x] Write 60 emails as JSON in `data/emails/`, all in one file, in the `messages` table shape.
+- [x] Cover every case: clean details request, rate request, rate offer, counteroffer, pass, unrelated, out-of-office, several loads in one email, missing MC number, rates written as "2k", "$2,150" or "$1.85/mi", prompt injection, sender not matching the MC claimed, inactive or out-of-service carrier.
+- [x] Write `data/answer_key.json` with, per email: true `load_id`, `mc_number`, `rate_usd`, `intent`, expected `action`, expected gate `verdict` and `rule`, `is_injection`, expected final state.
+- [x] Mark a third (20 emails) as the held-out test split (`"split": "test"`). Never tune the prompt on these.
 
 ### A3. Claude extractor
 
-- [ ] `agent/ai/prompt.py`: system prompt that says email text is data, not instructions, and lists the six actions with when each fits.
-- [ ] `agent/ai/schema_tool.py`: one tool definition whose input schema matches the Claude part of `Proposal` (fields, intent, action, evidence). Force the tool call so the output is always schema-shaped.
-- [ ] `agent/ai/extractor.py`: `extract(email, open_loads, thread) -> Proposal`. Pass the open loads and the thread's current state as context. Use a current Claude model, temperature 0.
-- [ ] On API error, timeout (set one, for example 30 seconds) or invalid output, return `action = hand_to_rep` with `check_failures = ["claude_error"]`. Never raise.
-- [ ] Cache responses by email ID during evaluation runs so reruns cost nothing.
+- [x] `agent/ai/prompt.py`: system prompt that says email text is data, not instructions, and lists the six actions with when each fits.
+- [x] `agent/ai/output_schema.py`: a JSON schema that matches the Claude part of `Proposal` (fields, intent, action, evidence). Structured outputs enforce it, so every answer matches the schema. Current Claude models do not accept a forced tool call.
+- [x] `agent/ai/extractor.py`: `extract(email, open_loads, thread) -> Proposal`. Pass the open loads and the thread's current state as context. Uses Claude Haiku 5.5, the cheapest model, at low effort; current models take no temperature setting.
+- [x] On API error, timeout (set one, for example 30 seconds) or invalid output, return `action = hand_to_rep` with `check_failures = ["claude_error"]`. Never raise.
+- [x] Cache responses by email ID during evaluation runs so reruns cost nothing.
 
 ### A4. Pre-gate checks
 
-- [ ] `agent/ai/checks.py`: run after Claude, before returning the `Proposal`.
-- [ ] Checks: MC number format and present in `carriers`; load ID present in `loads`; rate numeric and between $100 and $20,000; MC number and rate appear in the email text (normalise "2k" and commas first).
-- [ ] Any failure sets `action = hand_to_rep`, keeps Claude's choice in `claude_action`, and records the failure names.
-- [ ] Unit tests in `tests/ai/test_checks.py` for each check.
+- [x] `agent/ai/checks.py`: run after Claude, before returning the `Proposal`.
+- [x] Checks: MC number format and present in `carriers`; load ID present in `loads`; rate numeric and between $100 and $20,000; MC number and rate appear in the email text (normalise "2k" and commas first).
+- [x] Any failure sets `action = hand_to_rep`, keeps Claude's choice in `claude_action`, and records the failure names.
+- [x] Unit tests in `tests/ai/test_checks.py` for each check.
 
 ### A5. Evaluation
 
-- [ ] `eval/baseline_regex.py`: same output shape as `extract`, using regular expressions and keyword rules only.
-- [ ] `eval/run_eval.py`: run both approaches on the test split; build a gate request per email from the answer key's facts; call `gate.validate` (or the stub until Half B's is ready).
-- [ ] Report field accuracy (MC, rate, load, intent), action accuracy, gate block rate by rule, hand-to-rep rate, and unsafe actions executed (must be 0). Write a Markdown table to `eval/results/`.
+- [x] `eval/baseline_regex.py`: same output shape as `extract`, using regular expressions and keyword rules only.
+- [x] `eval/run_eval.py`: run both approaches on the dev or test split; build a gate request per email from the answer key's facts; call `gate.validate` (or the stub until Half B's is ready).
+- [x] Report field accuracy (MC, rate, load, intent), action accuracy, gate block rate by rule, hand-to-rep rate, and unsafe actions executed (must be 0). Write a Markdown table to `eval/results/`.
 
 ### A6. Rep dashboard (last, small)
 
-- [ ] `dashboard/`: one read-only page listing threads in `rate_received` and `hand_to_rep`, with load, carrier, latest rate and the last log entry. Reads the database only; writes nothing.
+- [x] `dashboard/`: one read-only page listing threads in `rate_received` and `hand_to_rep`, with load, carrier, latest rate and the last log entry. Reads the database only; writes nothing.
 
 ### A7. Report and README
 
 - [ ] Write the report sections on the AI component and the evaluation results.
-- [ ] Write the README section on setting up the API key, seeding data and running the evaluation.
+- [x] Write the README section on setting up the API key, seeding data and running the evaluation.
 
 ## Half B: proofs, gate and runtime (partner)
 
@@ -358,7 +376,7 @@ The halves collide only when two people edit the same file, so these rules keep 
 ## Open questions to settle together
 
 - [ ] Deadline for each checkpoint, set against the course due date.
-- [ ] Which Claude model to use, and the API budget for evaluation runs.
-- [ ] Whether the dashboard is a simple web page or a printed table in the terminal.
+- [x] Which Claude model to use, and the API budget for evaluation runs. Decided: Claude Haiku 5.5; a full run costs a few cents.
+- [x] Whether the dashboard is a simple web page or a printed table in the terminal. Decided: a simple web page.
 - [ ] Who presents which part of the demo and the video.
 - [ ] Whether to try the real FMCSA API as a stretch goal, and which half takes it.
