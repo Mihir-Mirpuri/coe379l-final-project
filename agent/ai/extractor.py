@@ -125,6 +125,7 @@ class Extractor:
             evidence = raw.get("evidence") or {}
             mc_raw = raw.get("mc_number")
             rate = raw.get("rate_usd")
+            our_rate = raw.get("our_rate_usd")
             load_raw = raw.get("load_id")
         except (KeyError, ValueError, TypeError) as e:
             raise ClaudeFailure("claude_error", f"answer does not match schema: {e}") from e
@@ -138,5 +139,8 @@ class Extractor:
             intent=intent,
             action=action,
             claude_action=action,
+            # Kept only for send_rate, and passed on as Claude gave it: the gate (R7) is what
+            # holds it to max_rate, so it is not clamped here.
+            our_rate_usd=float(our_rate) if our_rate is not None and action == Action.SEND_RATE else None,
             evidence={"mc_number": evidence.get("mc_number"), "rate": evidence.get("rate")},
         )

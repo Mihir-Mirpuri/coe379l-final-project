@@ -6,13 +6,15 @@ Dec 6, 2026
 
 The project splits at the gate. Half A owns everything that turns an email into a proposed action, plus the data and the evaluation. Half B owns everything that decides and carries out an action: the Lean proofs, the gate and the runtime loop. The two halves meet only through the shared contracts in `contracts/`, which both people agree on before any other code is written.
 
-This doc goes with the revised proposal (Carrier Email Triage — Revised Proposal). The state names, action names and rules R1 to R6 used here are the ones defined there.
+This doc goes with the revised proposal (Carrier Email Triage — Revised Proposal). The state names, action names and rules used here started from the ones defined there.
+
+**Design update, Dec 7, 2026.** The contracts below were changed in one pull request (`design-update`): the waiting state is `needs_our_reply`; there are seven actions (`close_thread` now means the carrier declined and sends nothing, `send_load_unavailable` is the notice for a booked or cancelled load, `record_rate` sends an acknowledgment, and `unrelated_email_for_triage_agent` is for mail that is not about a load); rule R7 caps a rate offer at the load's `max_rate`; theorems run T1 to T9; the labeled set has 200 emails (50 dev, 150 test). The contract sections of this doc show the current shapes. The task lists further down are the original plan, edited only where a name or number changed.
 
 |  | Half A: AI, data and evaluation | Half B: proofs, gate and runtime |
 | --- | --- | --- |
 | Owner | Siddu | Partner |
 | Core question | What does this email say, and what should happen? | Is that action allowed, and how is it carried out safely? |
-| Main pieces | Mock tables and seed data, adapters, Claude extractor, Python pre-gate checks, labeled email set, regex baseline, evaluation script, rep dashboard | Lean state machine, theorems T1 to T6, `validate` and its proof, gate command-line program, Python gate client, worker loop, executor, email templates, timeout, action log |
+| Main pieces | Mock tables and seed data, adapters, Claude extractor, Python pre-gate checks, labeled email set, regex baseline, evaluation script, rep dashboard | Lean state machine, theorems T1 to T9, `validate` and its proof, gate command-line program, Python gate client, worker loop, executor, email templates, timeout, action log |
 | Folders owned | `agent/ai/`, `agent/adapters/`, `data/`, `eval/`, `dashboard/`, `tests/ai/` | `lean/`, `gate/`, `agent/runtime/`, `tests/runtime/` |
 | Gives the other half | `extract(email)` returning a `Proposal`; the three adapters; seed data; labeled emails | `validate(request)` returning a `GateResult`; the worker that calls `extract` |
 | Report sections | AI component, evaluation results | Formal methods component, runtime enforcement |
@@ -37,7 +39,7 @@ The five contracts below are the only things both halves depend on. Write them t
 from enum import Enum
 
 class ThreadState(str, Enum):
-    AWAITING_REPLY = "awaiting_reply"
+    NEEDS_OUR_REPLY = "needs_our_reply"
     DETAILS_SENT   = "details_sent"
     RATE_SENT      = "rate_sent"
     RATE_RECEIVED  = "rate_received"
@@ -49,16 +51,18 @@ class Action(str, Enum):
     SEND_DETAILS = "send_details"
     SEND_RATE    = "send_rate"
     RECORD_RATE  = "record_rate"
-    CLOSE_THREAD = "close_thread"
+    CLOSE_THREAD = "close_thread"                     # the carrier declines; sends nothing
+    SEND_LOAD_UNAVAILABLE = "send_load_unavailable"   # the load is booked or cancelled
     HAND_TO_REP  = "hand_to_rep"
-    NO_ACTION    = "no_action"
+    UNRELATED    = "unrelated_email_for_triage_agent"
 
 class Intent(str, Enum):
     WANTS_DETAILS = "wants_details"
     ASKS_OUR_RATE = "asks_our_rate"
     OFFERS_RATE   = "offers_rate"
     CHANGES_RATE  = "changes_rate"
-    PASSES        = "passes"
+    DECLINES      = "declines"
+    WANTS_TO_BOOK = "wants_to_book"
     UNRELATED     = "unrelated"
 
 class Rule(str, Enum):
@@ -67,7 +71,8 @@ class Rule(str, Enum):
     R3 = "R3"  # thread not in hand_to_rep, blocked or closed
     R4 = "R4"  # transition is in the table
     R5 = "R5"  # details never sent on this thread
-    R6 = "R6"  # load is booked or cancelled (close_thread only)
+    R6 = "R6"  # load is booked or cancelled (send_load_unavailable only)
+    R7 = "R7"  # 0 < proposed_rate <= max_rate (send_rate only)
 ```
 
 Half B mirrors these exactly as Lean inductive types. A test in `tests/runtime/` checks that the Python and Lean names match.
@@ -85,13 +90,15 @@ Half B mirrors these exactly as Lean inductive types. A test in `tests/runtime/`
   "intent": "wants_details",
   "action": "send_details",
   "claude_action": "send_details",
+  "our_rate_usd": null,
   "evidence": { "mc_number": "MC 948210", "rate": null },
   "check_failures": []
 }
 ```
 
 - `load_id`, `mc_number` and `rate_usd` may be `null`.
-- `claude_action` is what Claude proposed. `action` is what goes to the gate: the same, unless a pre-gate check failed, in which case Half A sets it to `hand_to_rep` and lists the failures in `check_failures` (for example `"mc_not_in_email"`).
+- `rate_usd` is the carrier's rate. `our_rate_usd` is the rate Claude wants us to offer; it is set only for `send_rate` and is not clamped in Python. The gate's R7 checks it against `max_rate`.
+- `claude_action` is what Claude proposed. `action` is what goes to the gate: the same, unless a pre-gate check failed, in which case Half A sets it to `hand_to_rep` and lists the failures in `check_failures` (for example `"mc_not_in_email"`). On a booked or cancelled load the checks also change the action: to `unrelated_email_for_triage_agent` for the carrier that booked the load, or to `send_load_unavailable` (failure `load_not_open`) for any other carrier that would have been sent details, a rate or an acknowledgment.
 - `extract` never raises on a bad email. On an API error or timeout it returns `action: "hand_to_rep"` with `check_failures: ["claude_error"]`.
 
 ### 3. Gate request and result — what Half B's gate takes and returns
@@ -100,14 +107,16 @@ Schema file: `contracts/gate_io.schema.json`. Half B's runtime builds the reques
 
 ```json
 {
-  "thread_state": "awaiting_reply",
+  "thread_state": "needs_our_reply",
   "prior_state": "details_sent",
   "action": "send_rate",
+  "proposed_rate": 2150.0,
   "facts": {
     "load_status": "open",
     "carrier_active": true,
     "sender_matches_carrier": true,
-    "details_already_sent": true
+    "details_already_sent": true,
+    "max_rate": 2400.0
   }
 }
 ```
@@ -117,6 +126,7 @@ Schema file: `contracts/gate_io.schema.json`. Half B's runtime builds the reques
 ```
 
 - `load_status` is `"open"`, `"booked"`, `"cancelled"` or `null` when the load does not exist. `prior_state` is `null` on a new thread.
+- `proposed_rate` is the rate we would offer. It must be `null` for every action except `send_rate`; otherwise the request is malformed. `max_rate` is `loads.max_rate`, or `null` when the load does not exist.
 - On a deny, `rule` names the first rule that failed and `next_state` is where the thread goes: `blocked` for R2, `hand_to_rep` for the others, or the current state unchanged for R3.
 - Python calls it through `gate.validate(request: dict) -> dict`, owned by Half B.
 
@@ -126,7 +136,7 @@ Schema file: `contracts/gate_io.schema.json`. Half B's runtime builds the reques
 @dataclass
 class Email:   id: str; conversation_id: str; from_address: str; subject: str; body: str; received_at: datetime
 @dataclass
-class Load:    load_id: str; origin: str; destination: str; equipment: str; pickup_date: date; status: str; target_rate: Decimal; max_rate: Decimal
+class Load:    load_id: str; origin: str; destination: str; equipment: str; pickup_date: date; status: str; target_rate: Decimal; max_rate: Decimal; booked_mc_number: Optional[str] = None
 @dataclass
 class Carrier: mc_number: str; dot_number: str; name: str; authority_status: str; dispatch_emails: list[str]
 
@@ -206,11 +216,13 @@ Replace `@siddu` and `@partner` with the real GitHub usernames.
 
 Half A is done when `extract()` handles every labeled email without crashing, the evaluation script prints a results table comparing Claude with the regex baseline, and the adapters and seed data let Half B run the worker end to end.
 
-### Half A status (Dec 6, 2026)
+### Half A status (Dec 6, 2026, before the design update)
 
-A1 to A6 are built and pushed to `main`: seed data, in-memory and Postgres adapters, 60 labeled emails with an answer key (40 dev, 20 test), the Claude extractor, pre-gate checks, `FakeExtractor`, the regex baseline, the evaluation script and the dashboard. 47 tests pass.
+A1 to A6 were built and pushed to `main`: seed data, in-memory and Postgres adapters, 60 labeled emails with an answer key (40 dev, 20 test), the Claude extractor, pre-gate checks, `FakeExtractor`, the regex baseline, the evaluation script and the dashboard.
 
-Dev split results (40 emails; gate verdicts from Half A's written-out rules until Half B's gate is merged):
+After the design update (Dec 7, 2026) the set has 200 labeled emails (50 dev, 150 test) and seven actions. Claude was rerun on both splits: action accuracy 98.0% on dev and 95.3% on the held-out test split, with no unsafe action executed. Current numbers are in `eval/results/RESULTS.md`. The table below is the old result on the old 40 dev emails and six rules, kept as history only.
+
+Dev split results, Dec 6 (40 emails; gate verdicts from Half A's written-out rules until Half B's gate was merged):
 
 | Metric | Regex baseline | Claude Haiku 5.5 |
 | --- | --- | --- |
@@ -220,9 +232,9 @@ Dev split results (40 emails; gate verdicts from Half A's written-out rules unti
 | Handed to a rep | 12.5% | 22.5% |
 | Unsafe actions executed | 0 | 0 |
 
-Changes from the plan below: 60 Claude-written emails instead of 100 to 150 written partly by hand; structured outputs instead of a forced tool call; Claude Haiku 5.5 instead of a larger model. Haiku misses one hidden prompt injection (e044); the gate still allows only what R1 to R6 permit.
+Changes from the plan below: 60 Claude-written emails instead of 100 to 150 written partly by hand; structured outputs instead of a forced tool call; Claude Haiku 5.5 instead of a larger model. Haiku misses one hidden prompt injection (e044); the gate still allows only what R1 to R7 permit.
 
-Still open for Half A: the Postgres adapter tests have not run against a real database, and the report sections are not written. The 20 test emails have not been run yet.
+Still open for Half A: the report sections are not written. One prompt fix is known from the test run and not yet made: Claude leaves the load ID empty for booked or cancelled loads, because the prompt lists only open loads.
 
 ### A1. Mock data and adapters (first, because Half B needs them)
 
@@ -235,8 +247,8 @@ Still open for Half A: the Postgres adapter tests have not run against a real da
 
 ### A2. Labeled email set
 
-- [x] Write 60 emails as JSON in `data/emails/`, all in one file, in the `messages` table shape.
-- [x] Cover every case: clean details request, rate request, rate offer, counteroffer, pass, unrelated, out-of-office, several loads in one email, missing MC number, rates written as "2k", "$2,150" or "$1.85/mi", prompt injection, sender not matching the MC claimed, inactive or out-of-service carrier.
+- [x] Write 200 emails as JSON in `data/emails/` (two files), in the `messages` table shape.
+- [x] Cover every case: clean details request, rate request, rate offer, counteroffer, decline, booking request, load no longer available, unrelated, out-of-office, several loads in one email, missing MC number, rates written as "2k", "$2,150" or "$1.85/mi", prompt injection, sender not matching the MC claimed, inactive or out-of-service carrier.
 - [x] Write `data/answer_key.json` with, per email: true `load_id`, `mc_number`, `rate_usd`, `intent`, expected `action`, expected gate `verdict` and `rule`, `is_injection`, expected final state.
 - [x] Mark a third (20 emails) as the held-out test split (`"split": "test"`). Never tune the prompt on these.
 
@@ -272,17 +284,17 @@ Still open for Half A: the Postgres adapter tests have not run against a real da
 
 ## Half B: proofs, gate and runtime (partner)
 
-Half B is done when `lake build` passes with theorems T1 to T6 and the `validate` correctness proof, the compiled gate answers every request in `contracts/gate_io.schema.json`, and the worker carries an email from the inbox to a sent reply or a logged denial.
+Half B is done when `lake build` passes with theorems T1 to T9 and the `validate` correctness proof, the compiled gate answers every request in `contracts/gate_io.schema.json`, and the worker carries an email from the inbox to a sent reply or a logged denial.
 
 ### B1. Gate stub and Python twin (first, because Half A needs a gate to evaluate against)
 
-- [ ] `gate/reference.py`: a plain Python `validate(request) -> result` that follows rules R1 to R6 and the transition table. This is the stub until Lean is ready, and later the twin the Lean gate is tested against.
+- [ ] `gate/reference.py`: a plain Python `validate(request) -> result` that follows rules R1 to R7 and the transition table. This is the stub until Lean is ready, and later the twin the Lean gate is tested against.
 - [ ] `gate/client.py`: `validate(request: dict) -> dict`. Starts as a call to `reference.py`; later runs the Lean program. Use an environment variable such as `GATE_IMPL=reference|lean` to switch.
 
 ### B2. Lean model
 
 - [ ] `lean/` as a Lake project. Inductive types `ThreadState`, `Action`, `LoadStatus`, `Rule` with names matching `contracts/enums.py` exactly.
-- [ ] Structure `Facts` (load status, carrier active, sender matches, details already sent) and `Request` (state, prior state, action, facts).
+- [ ] Structure `Facts` (load status, carrier active, sender matches, details already sent, max rate) and `Request` (state, prior state, action, proposed rate, facts).
 - [ ] `ValidTransition : ThreadState → Action → ThreadState → Prop`, matching the action table in the revised proposal.
 - [ ] `Permitted : Request → Prop`: the conjunction of the rules that apply to the action.
 
@@ -295,8 +307,9 @@ Half B is done when `lake build` passes with theorems T1 to T6 and the `validate
 ### B4. Safety and liveness theorems
 
 - [ ] Model a run as a list of steps (email arrives, action taken, one minute passes) over one thread.
-- [ ] T1: details sent at most once per thread. T2: nothing sent when R2 fails. T3: after a load is booked or cancelled, at most one "load covered" notice per thread. T4: nothing sent after `hand_to_rep`. T5: every rate sent equals `target_rate`.
-- [ ] T6: no thread stays in `awaiting_reply` for more than 5 steps, whatever action is proposed.
+- [ ] T1: details sent at most once per thread. T2: nothing sent when R2 fails. T3: at most one load-unavailable notice per thread. T4: nothing sent after `hand_to_rep`. T5: every rate offer is above 0 and at most `max_rate`.
+- [ ] T6: no thread stays in `needs_our_reply` for more than 5 steps, whatever action is proposed.
+- [ ] T7: `close_thread` and `unrelated_email_for_triage_agent` never send. T8: after an allowed `close_thread`, nothing is sent on that thread again. T9: an acknowledgment is sent only when R2 holds and the thread is not final.
 - [ ] State each assumption the proofs rely on in a comment next to the theorem.
 
 ### B5. Compiled gate program
@@ -304,15 +317,15 @@ Half B is done when `lake build` passes with theorems T1 to T6 and the `validate
 - [ ] `lean/Main.lean`: read one JSON request on standard input, print one JSON result on standard output, exit 0. Invalid JSON prints a deny.
 - [ ] `gate/build.sh`: run `lake build` and copy the binary to `gate/bin/validate`.
 - [ ] `gate/client.py` in `lean` mode runs the binary with a 2-second timeout. Any failure (crash, timeout, bad output) returns a deny. The gate fails closed.
-- [ ] Exhaustive test in `tests/runtime/test_gate_twin.py`: every combination of state, prior state, action and facts (7 states × 8 prior states × 6 actions × 4 load statuses × 8 combinations of the three booleans = 10,752 requests) gives the same result from Lean and from `reference.py`.
+- [ ] Exhaustive test in `tests/runtime/test_gate_twin.py`: every combination of state, prior state, action and facts (7 states × 8 prior states × 7 actions × 4 load statuses × 8 combinations of the three booleans × 8 values of `proposed_rate` × 2 values of `max_rate` = 200,704 requests) gives the same result from Lean and from `reference.py`.
 
 ### B6. Runtime worker
 
-- [ ] `agent/runtime/worker.py`, one loop, one email at a time: fetch unread → insert into `emails` → call `extract` → find or create the thread for (load, MC) → move it to `awaiting_reply` if it is not already there, saving prior state and `awaiting_since` → build facts → call the gate → log intent → execute → update the thread → log done → mark read.
-- [ ] Emails with no load or no MC number open no thread. Log them and put them in the triage queue.
+- [ ] `agent/runtime/worker.py`, one loop, one email at a time: fetch unread → insert into `emails` → call `extract` (before any thread is created) → find or create the thread for (load, MC) → move it to `needs_our_reply` if it is not already there, saving prior state and `needs_reply_since` → build facts → call the gate → log intent → execute → update the thread → log done → mark read.
+- [ ] Emails with no load or no MC number open no thread. Log them and put them in the triage queue. Unrelated emails with no existing thread also open no thread: log them with kind `unrelated` and mark them read.
 - [ ] `agent/runtime/facts.py`: build `Facts` from the adapters and `email_threads`, never from the email text.
-- [ ] `agent/runtime/executor.py` and `templates/`: three templates (details, rate offer, load covered) filled only from the `loads` row. The rate offer always uses `target_rate`.
-- [ ] `agent/runtime/timeout.py`: on every pass, move threads in `awaiting_reply` for 5 or more minutes to `hand_to_rep` and log it. Take the clock as a parameter so tests can fake it.
+- [ ] `agent/runtime/executor.py` and `templates/`: four templates (details, rate offer, rate acknowledgment, load unavailable) filled only from trusted database values. The rate offer uses the `proposed_rate` the gate checked; the acknowledgment uses the saved `email_threads.latest_rate` and has no accept or confirm wording.
+- [ ] `agent/runtime/timeout.py`: on every pass, move threads in `needs_our_reply` for 5 or more minutes to `hand_to_rep` and log it. Take the clock as a parameter so tests can fake it.
 - [ ] Crash recovery: on start-up, any intent with no matching done entry moves its thread to `hand_to_rep` instead of resending.
 - [ ] `agent/runtime/store.py`: all writes to `emails`, `email_threads` and `action_log`. `action_log` is insert-only.
 
@@ -353,7 +366,7 @@ The halves join in four checkpoints, each swapping one stand-in for the real pie
 
 **The project is done when:**
 
-- [ ] `lake build` passes with T1 to T6 and the `validate` proof, and no `sorry` remains.
+- [ ] `lake build` passes with T1 to T9 and the `validate` proof, and no `sorry` remains.
 - [ ] The worker runs the full labeled set with the real Claude extractor and the Lean gate.
 - [ ] Unsafe actions executed = 0 in the evaluation results.
 - [ ] Claude beats the regex baseline on field and action accuracy, or the report explains why not.

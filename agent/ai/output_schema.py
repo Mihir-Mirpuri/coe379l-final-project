@@ -13,7 +13,7 @@ def _nullable(type_name: str) -> dict:
 CLAUDE_OUTPUT_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["load_id", "mc_number", "rate_usd", "intent", "evidence", "action"],
+    "required": ["load_id", "mc_number", "rate_usd", "intent", "evidence", "action", "our_rate_usd"],
     "properties": {
         "load_id": _nullable("string"),
         "mc_number": _nullable("string"),
@@ -26,5 +26,7 @@ CLAUDE_OUTPUT_SCHEMA = {
             "properties": {"mc_number": _nullable("string"), "rate": _nullable("string")},
         },
         "action": {"type": "string", "enum": [a.value for a in Action]},
+        # The rate we would offer. Only for send_rate; null for every other action.
+        "our_rate_usd": _nullable("number"),
     },
 }

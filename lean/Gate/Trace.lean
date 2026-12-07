@@ -4,10 +4,12 @@ structure Env where
   loadStatus : Option LoadStatus
   carrierActive : Bool
   senderMatchesCarrier : Bool
-  targetRate : Nat
+  maxRate : Option Rate
 
+-- An email carries the facts the gate is given (env), the proposed action, and the rate the
+-- agent would offer. The offer only matters for send_rate.
 inductive Event where
-  | email (env : Env) (action : Action)
+  | email (env : Env) (action : Action) (offer : Option Rate)
   | tick
   | takeover
 
@@ -20,44 +22,49 @@ structure Thread where
 inductive Kind where
   | details
   | rate
-  | covered
+  | ack
+  | unavailable
 deriving DecidableEq, Repr
 
 structure Message where
   kind : Kind
   env : Env
-  rate : Option Nat
+  rate : Option Rate
 
-def newThread : Thread := ⟨.awaitingReply, none, false, 0⟩
+def newThread : Thread := ⟨.needsOurReply, none, false, 0⟩
 
-def enterAwaiting (t : Thread) : Thread :=
+def enterNeedsOurReply (t : Thread) : Thread :=
   match t.state with
   | .detailsSent | .rateSent | .rateReceived =>
-    { t with state := .awaitingReply, prior := some t.state, waited := 0 }
+    { t with state := .needsOurReply, prior := some t.state, waited := 0 }
   | _ => t
 
-def requestFor (t : Thread) (env : Env) (a : Action) : Request :=
-  ⟨t.state, t.prior, a, ⟨env.loadStatus, env.carrierActive, env.senderMatchesCarrier, t.detailsSent⟩⟩
+-- proposed_rate is passed to the gate only for send_rate, as the worker does
+def requestFor (t : Thread) (env : Env) (a : Action) (offer : Option Rate) : Request :=
+  ⟨t.state, t.prior, a, if a = .sendRate then offer else none,
+    ⟨env.loadStatus, env.carrierActive, env.senderMatchesCarrier, t.detailsSent, env.maxRate⟩⟩
 
-def send (a : Action) (env : Env) : List Message :=
+-- what the executor sends for an allowed action; a rate offer carries the rate the gate checked
+def send (a : Action) (env : Env) (offer : Option Rate) : List Message :=
   match a with
   | .sendDetails => [⟨.details, env, none⟩]
-  | .sendRate => [⟨.rate, env, some env.targetRate⟩]
-  | .closeThread => [⟨.covered, env, none⟩]
+  | .sendRate => [⟨.rate, env, offer⟩]
+  | .recordRate => [⟨.ack, env, none⟩]
+  | .sendLoadUnavailable => [⟨.unavailable, env, none⟩]
   | _ => []
 
-def emailStep (t : Thread) (env : Env) (a : Action) : Thread × List Message :=
-  let t1 := enterAwaiting t
-  let r := requestFor t1 env a
+def emailStep (t : Thread) (env : Env) (a : Action) (offer : Option Rate) : Thread × List Message :=
+  let t1 := enterNeedsOurReply t
+  let r := requestFor t1 env a offer
   let res := validate r
   if res.verdict = .allow then
     ({ t1 with state := res.nextState, detailsSent := t1.detailsSent || a == .sendDetails },
-      send a env)
+      send a env offer)
   else
     ({ t1 with state := res.nextState }, [])
 
 def tickStep (t : Thread) : Thread :=
-  if t.state = .awaitingReply then
+  if t.state = .needsOurReply then
     if t.waited + 1 < 5 then { t with waited := t.waited + 1 }
     else { t with state := .handToRep, waited := t.waited + 1 }
   else t
@@ -68,7 +75,7 @@ def takeoverStep (t : Thread) : Thread :=
   | _ => { t with state := .handToRep }
 
 def step (t : Thread) : Event → Thread × List Message
-  | .email env a => emailStep t env a
+  | .email env a offer => emailStep t env a offer
   | .tick => (tickStep t, [])
   | .takeover => (takeoverStep t, [])
 

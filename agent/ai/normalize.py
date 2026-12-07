@@ -1,6 +1,7 @@
 """Text helpers shared by the pre-gate checks and the regex baseline."""
 from __future__ import annotations
 
+import math
 import re
 from typing import Optional
 
@@ -61,6 +62,14 @@ def parse_amount(text: Optional[str]) -> Optional[float]:
     if m.group(2):
         value *= 1000
     return value
+
+
+def positive_amount(value) -> Optional[float]:
+    """The value as a float if it is a finite number above zero, else None. True is not a number."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) and value > 0 else None
 
 
 def amounts_close(a: Optional[float], b: Optional[float], tolerance: float = 1.0) -> bool:

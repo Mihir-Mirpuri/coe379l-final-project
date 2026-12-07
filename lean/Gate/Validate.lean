@@ -10,26 +10,29 @@ def Holds : Rule → Request → Prop
   | .R1, r => r.facts.loadStatus = some .open
   | .R2, r => r.facts.carrierActive = true ∧ r.facts.senderMatchesCarrier = true
   | .R3, r => r.state ≠ .handToRep ∧ r.state ≠ .blocked ∧ r.state ≠ .closed
-  | .R4, r => r.state = .awaitingReply ∧ ∃ t, Step r.state r.prior r.action t
+  | .R4, r => r.state = .needsOurReply ∧ ∃ t, Step r.state r.prior r.action t
   | .R5, r => r.facts.detailsAlreadySent = false
   | .R6, r => r.facts.loadStatus = some .booked ∨ r.facts.loadStatus = some .cancelled
+  | .R7, r => ∃ p m, r.proposedRate = some p ∧ r.facts.maxRate = some m ∧ p.Pos ∧ p.Le m
 
 def Permitted (r : Request) : Prop :=
   match r.action with
   | .sendDetails => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R1 r ∧ Holds .R4 r ∧ Holds .R5 r
-  | .sendRate => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R1 r ∧ Holds .R4 r
+  | .sendRate => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R1 r ∧ Holds .R4 r ∧ Holds .R7 r
   | .recordRate => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R1 r ∧ Holds .R4 r
-  | .closeThread => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R4 r ∧ Holds .R6 r
+  | .closeThread => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R4 r
+  | .sendLoadUnavailable => Holds .R3 r ∧ Holds .R2 r ∧ Holds .R4 r ∧ Holds .R6 r
   | .handToRep => Holds .R3 r
-  | .noAction => Holds .R3 r
+  | .unrelated => Holds .R3 r
 
 def rulesFor : Action → List Rule
   | .sendDetails => [.R3, .R2, .R1, .R4, .R5]
-  | .sendRate => [.R3, .R2, .R1, .R4]
+  | .sendRate => [.R3, .R2, .R1, .R4, .R7]
   | .recordRate => [.R3, .R2, .R1, .R4]
-  | .closeThread => [.R3, .R2, .R4, .R6]
+  | .closeThread => [.R3, .R2, .R4]
+  | .sendLoadUnavailable => [.R3, .R2, .R4, .R6]
   | .handToRep => [.R3]
-  | .noAction => [.R3]
+  | .unrelated => [.R3]
 
 def Rule.rank : Rule → Nat
   | .R3 => 0
@@ -38,14 +41,20 @@ def Rule.rank : Rule → Nat
   | .R4 => 3
   | .R5 => 4
   | .R6 => 5
+  | .R7 => 6
+
+def rateOk : Option Rate → Option Rate → Bool
+  | some p, some m => decide (p.Pos ∧ p.Le m)
+  | _, _ => false
 
 def check (r : Request) : Rule → Bool
   | .R1 => r.facts.loadStatus == some .open
   | .R2 => r.facts.carrierActive && r.facts.senderMatchesCarrier
   | .R3 => !(r.state == .handToRep || r.state == .blocked || r.state == .closed)
-  | .R4 => r.state == .awaitingReply && allowedPrior r.action r.prior
+  | .R4 => r.state == .needsOurReply && allowedPrior r.action r.prior
   | .R5 => !r.facts.detailsAlreadySent
   | .R6 => r.facts.loadStatus == some .booked || r.facts.loadStatus == some .cancelled
+  | .R7 => rateOk r.proposedRate r.facts.maxRate
 
 def firstFail (r : Request) : List Rule → Option Rule
   | [] => none
@@ -59,7 +68,7 @@ def validate (r : Request) : Result :=
   | some x => ⟨.deny, some x, .handToRep⟩
 
 theorem check_R4 (r : Request) : check r .R4 = true ↔ Holds .R4 r := by
-  obtain ⟨s, p, a, f⟩ := r
+  obtain ⟨s, p, a, pr, f⟩ := r
   simp only [check, Holds, Bool.and_eq_true, beq_iff_eq]
   constructor
   · rintro ⟨rfl, h⟩
@@ -67,9 +76,15 @@ theorem check_R4 (r : Request) : check r .R4 = true ↔ Holds .R4 r := by
   · rintro ⟨rfl, h⟩
     exact ⟨rfl, (allowedPrior_iff a p).mpr h⟩
 
+theorem check_R7 (r : Request) : check r .R7 = true ↔ Holds .R7 r := by
+  obtain ⟨s, p, a, pr, f⟩ := r
+  simp only [check, Holds]
+  rcases pr with _ | pr <;> rcases hm : f.maxRate with _ | m <;> simp [rateOk]
+
 theorem check_iff (r : Request) (x : Rule) : check r x = true ↔ Holds x r := by
   cases x
   case R4 => exact check_R4 r
+  case R7 => exact check_R7 r
   all_goals simp [check, Holds, and_assoc]
 
 theorem firstFail_none (r : Request) (l : List Rule) :
@@ -154,7 +169,7 @@ theorem deny_rule_fails (r : Request) (x : Rule) (h : (validate r).rule = some x
   rw [← check_iff, firstFail_fails (rule_some h)]
   simp
 
--- each action's rules are listed in the spec's global order R3, R2, R1, R4, R5, R6
+-- each action's rules are listed in the spec's global order R3, R2, R1, R4, R5, R6, R7
 theorem rulesFor_sorted (a : Action) : (rulesFor a).Pairwise (fun x y => x.rank < y.rank) := by
   cases a <;> decide
 
@@ -169,20 +184,22 @@ theorem next_allow (r : Request) (h : (validate r).verdict = .allow) :
   split <;> simp_all
 
 theorem step_exists (r : Request) (h : Permitted r) : ∃ t, Step r.state r.prior r.action t := by
-  obtain ⟨s, p, a, f⟩ := r
+  obtain ⟨s, p, a, pr, f⟩ := r
   show ∃ t, Step s p a t
   cases a <;> simp only [Permitted, Holds] at h
   · exact h.2.2.2.1.2
+  · exact h.2.2.2.1.2
   · exact h.2.2.2.2
-  · exact h.2.2.2.2
+  · exact h.2.2.2
   · exact h.2.2.1.2
   · exact ⟨_, .handToRep s p h.1 h.2.1 h.2.2⟩
   · cases s <;> simp at h
     · rcases p with _ | ⟨_ | _ | _ | _ | _ | _ | _⟩
       all_goals first
-        | exact ⟨_, .noActionBack _ (by decide)⟩
-        | exact ⟨_, .noActionWait _ (by decide) (by decide) (by decide)⟩
-    all_goals exact ⟨_, .noActionStay _ _ (by decide)⟩
+        | exact ⟨_, .unrelatedClose⟩
+        | exact ⟨_, .unrelatedBack _ (by decide)⟩
+        | exact ⟨_, .unrelatedWait _ (by decide)⟩
+    all_goals exact ⟨_, .unrelatedStay _ _ (by decide)⟩
 
 -- an allowed request moves the thread to the next state the spec gives
 theorem allow_step (r : Request) (h : (validate r).verdict = .allow) :

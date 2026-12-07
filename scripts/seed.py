@@ -31,20 +31,23 @@ def seed(conn, reset: bool = False) -> dict:
     messages = files.read_messages()
 
     with conn.transaction():
-        for l in loads:
-            conn.execute(
-                """INSERT INTO loads VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                   ON CONFLICT (load_id) DO UPDATE SET status = EXCLUDED.status,
-                       target_rate = EXCLUDED.target_rate, max_rate = EXCLUDED.max_rate""",
-                (l.load_id, l.origin, l.destination, l.equipment, l.pickup_date, l.status,
-                 l.target_rate, l.max_rate),
-            )
-        for c in carriers:
+        for c in carriers:  # before loads: loads.booked_mc_number refers to carriers
             conn.execute(
                 """INSERT INTO carriers VALUES (%s, %s, %s, %s, %s)
                    ON CONFLICT (mc_number) DO UPDATE SET authority_status = EXCLUDED.authority_status,
                        dispatch_emails = EXCLUDED.dispatch_emails""",
                 (c.mc_number, c.dot_number, c.name, c.authority_status, list(c.dispatch_emails)),
+            )
+        for l in loads:
+            conn.execute(
+                """INSERT INTO loads (load_id, origin, destination, equipment, pickup_date, status,
+                                      target_rate, max_rate, booked_mc_number)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   ON CONFLICT (load_id) DO UPDATE SET status = EXCLUDED.status,
+                       target_rate = EXCLUDED.target_rate, max_rate = EXCLUDED.max_rate,
+                       booked_mc_number = EXCLUDED.booked_mc_number""",
+                (l.load_id, l.origin, l.destination, l.equipment, l.pickup_date, l.status,
+                 l.target_rate, l.max_rate, l.booked_mc_number),
             )
         for m in messages:
             conn.execute(

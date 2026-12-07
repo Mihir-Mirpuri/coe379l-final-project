@@ -3,14 +3,16 @@
     "name": "send_details_allow",
     "why": "happy path send_details from new thread",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -23,14 +25,16 @@
     "name": "send_rate_allow_doc_example",
     "why": "handoff doc example: details_already_sent true does not block send_rate",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -43,14 +47,16 @@
     "name": "send_rate_allow_details_flag_false",
     "why": "happy path send_rate",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -63,14 +69,16 @@
     "name": "record_rate_allow_prior_null",
     "why": "record_rate allowed from prior none",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -83,14 +91,16 @@
     "name": "record_rate_allow_prior_details_sent",
     "why": "record_rate allowed from prior details_sent",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -103,14 +113,16 @@
     "name": "record_rate_allow_prior_rate_sent",
     "why": "record_rate allowed from prior rate_sent",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -123,14 +135,16 @@
     "name": "record_rate_allow_prior_rate_received",
     "why": "record_rate allowed from prior rate_received",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_received",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -143,14 +157,16 @@
     "name": "record_rate_allow_details_flag_ignored",
     "why": "details_already_sent true is not checked by record_rate",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -160,17 +176,19 @@
     }
   },
   {
-    "name": "close_thread_allow_booked_prior_null",
-    "why": "close_thread allowed on booked load from prior none",
+    "name": "send_load_unavailable_allow_booked_prior_null",
+    "why": "send_load_unavailable allowed on booked load from prior none",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -180,17 +198,19 @@
     }
   },
   {
-    "name": "close_thread_allow_cancelled_prior_rate_sent",
-    "why": "close_thread allowed on cancelled load",
+    "name": "send_load_unavailable_allow_cancelled_prior_rate_sent",
+    "why": "send_load_unavailable allowed on cancelled load",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -200,17 +220,19 @@
     }
   },
   {
-    "name": "close_thread_allow_booked_prior_details_sent",
-    "why": "close_thread allowed from prior details_sent",
+    "name": "send_load_unavailable_allow_booked_prior_details_sent",
+    "why": "send_load_unavailable allowed from prior details_sent",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -220,17 +242,19 @@
     }
   },
   {
-    "name": "close_thread_allow_cancelled_prior_rate_received",
-    "why": "close_thread allowed from prior rate_received",
+    "name": "send_load_unavailable_allow_cancelled_prior_rate_received",
+    "why": "send_load_unavailable allowed from prior rate_received",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_received",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -240,17 +264,19 @@
     }
   },
   {
-    "name": "close_thread_allow_details_flag_ignored",
-    "why": "details_already_sent true is not checked by close_thread",
+    "name": "send_load_unavailable_allow_details_flag_ignored",
+    "why": "details_already_sent true is not checked by send_load_unavailable",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -263,14 +289,16 @@
     "name": "hand_to_rep_allow_bad_facts",
     "why": "hand_to_rep checks only R3, bad facts ignored",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": null
       }
     },
     "expected": {
@@ -281,16 +309,18 @@
   },
   {
     "name": "hand_to_rep_allow_good_facts",
-    "why": "hand_to_rep allowed from awaiting_reply",
+    "why": "hand_to_rep allowed from needs_our_reply",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -300,37 +330,41 @@
     }
   },
   {
-    "name": "no_action_awaiting_prior_null",
-    "why": "no_action on new thread stays awaiting_reply",
+    "name": "unrelated_needs_reply_prior_null",
+    "why": "unrelated on a new thread closes it (the fallback; the worker normally creates no thread)",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "closed"
     }
   },
   {
-    "name": "no_action_awaiting_prior_details_sent",
-    "why": "no_action returns to prior_state",
+    "name": "unrelated_needs_reply_prior_details_sent",
+    "why": "unrelated returns to prior_state",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -340,17 +374,19 @@
     }
   },
   {
-    "name": "no_action_awaiting_prior_rate_sent",
-    "why": "no_action returns to prior_state",
+    "name": "unrelated_needs_reply_prior_rate_sent",
+    "why": "unrelated returns to prior_state",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -360,17 +396,19 @@
     }
   },
   {
-    "name": "no_action_awaiting_prior_rate_received",
-    "why": "no_action returns to prior_state",
+    "name": "unrelated_needs_reply_prior_rate_received",
+    "why": "unrelated returns to prior_state",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_received",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -380,37 +418,41 @@
     }
   },
   {
-    "name": "no_action_bad_facts_prior_null",
-    "why": "no_action checks only R3, bad facts ignored",
+    "name": "unrelated_bad_facts_prior_null",
+    "why": "unrelated checks only R3, bad facts ignored; a new thread closes",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "closed"
     }
   },
   {
     "name": "send_details_R2_carrier_inactive",
     "why": "R2 alone: carrier inactive, sender matches",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -423,14 +465,16 @@
     "name": "send_details_R2_sender_mismatch",
     "why": "R2 alone: carrier active, sender mismatch",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -443,14 +487,16 @@
     "name": "send_details_R2_both_false",
     "why": "R2 alone: both false",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -463,14 +509,16 @@
     "name": "send_details_R1_booked",
     "why": "R1 alone: load booked",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -483,14 +531,16 @@
     "name": "send_details_R1_cancelled",
     "why": "R1 alone: load cancelled",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -503,14 +553,16 @@
     "name": "send_details_R1_load_null",
     "why": "R1 alone: load missing",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": null
       }
     },
     "expected": {
@@ -523,14 +575,16 @@
     "name": "send_details_R4_prior_details_sent",
     "why": "R4 alone: send_details needs prior none",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -543,14 +597,16 @@
     "name": "send_details_R4_prior_rate_received",
     "why": "R4 alone: send_details needs prior none",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_received",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -563,14 +619,16 @@
     "name": "send_details_R5_already_sent",
     "why": "R5 alone: details already sent",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -583,14 +641,16 @@
     "name": "send_rate_R2_carrier_inactive",
     "why": "R2 alone: carrier inactive",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -603,14 +663,16 @@
     "name": "send_rate_R2_sender_mismatch",
     "why": "R2 alone: sender mismatch",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -623,14 +685,16 @@
     "name": "send_rate_R1_booked",
     "why": "R1 alone: load booked",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -643,14 +707,16 @@
     "name": "send_rate_R1_load_null",
     "why": "R1 alone: load missing",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": null
       }
     },
     "expected": {
@@ -661,16 +727,18 @@
   },
   {
     "name": "send_rate_R4_prior_null",
-    "why": "R4 alone: send_rate needs prior details_sent",
+    "why": "R4 alone: send_rate needs details_sent, rate_sent or rate_received",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -680,57 +748,63 @@
     }
   },
   {
-    "name": "send_rate_R4_prior_rate_sent",
-    "why": "R4 alone: send_rate needs prior details_sent",
+    "name": "send_rate_allow_prior_rate_sent",
+    "why": "send_rate allowed after rate_sent: a new offer",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
-      "verdict": "deny",
-      "rule": "R4",
-      "next_state": "hand_to_rep"
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
     }
   },
   {
-    "name": "send_rate_R4_prior_rate_received",
-    "why": "R4 alone: send_rate needs prior details_sent",
+    "name": "send_rate_allow_prior_rate_received",
+    "why": "send_rate allowed after a counteroffer",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_received",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
-      "verdict": "deny",
-      "rule": "R4",
-      "next_state": "hand_to_rep"
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
     }
   },
   {
     "name": "record_rate_R2_carrier_inactive",
     "why": "R2 alone: carrier inactive",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -743,14 +817,16 @@
     "name": "record_rate_R2_sender_mismatch",
     "why": "R2 alone: sender mismatch",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -763,14 +839,16 @@
     "name": "record_rate_R1_cancelled",
     "why": "R1 alone: load cancelled",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -783,14 +861,16 @@
     "name": "record_rate_R1_load_null",
     "why": "R1 alone: load missing",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": null
       }
     },
     "expected": {
@@ -800,17 +880,19 @@
     }
   },
   {
-    "name": "close_thread_R2_carrier_inactive",
+    "name": "send_load_unavailable_R2_carrier_inactive",
     "why": "R2 alone: carrier inactive",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -820,17 +902,19 @@
     }
   },
   {
-    "name": "close_thread_R2_sender_mismatch",
+    "name": "send_load_unavailable_R2_sender_mismatch",
     "why": "R2 alone: sender mismatch",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -840,17 +924,19 @@
     }
   },
   {
-    "name": "close_thread_R6_load_open",
+    "name": "send_load_unavailable_R6_load_open",
     "why": "R6 alone: load still open",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -860,17 +946,19 @@
     }
   },
   {
-    "name": "close_thread_R6_load_null",
-    "why": "R6 alone: load missing, close_thread has no R1",
+    "name": "send_load_unavailable_R6_load_null",
+    "why": "R6 alone: load missing, send_load_unavailable has no R1",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": null
       }
     },
     "expected": {
@@ -886,11 +974,13 @@
       "thread_state": "hand_to_rep",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -906,11 +996,13 @@
       "thread_state": "hand_to_rep",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -926,11 +1018,13 @@
       "thread_state": "hand_to_rep",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -940,17 +1034,19 @@
     }
   },
   {
-    "name": "terminal_hand_to_rep_close_thread",
+    "name": "terminal_hand_to_rep_send_load_unavailable",
     "why": "R3: hand_to_rep is terminal",
     "request": {
       "thread_state": "hand_to_rep",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -966,11 +1062,13 @@
       "thread_state": "hand_to_rep",
       "prior_state": null,
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -980,17 +1078,19 @@
     }
   },
   {
-    "name": "terminal_hand_to_rep_no_action",
-    "why": "R3: no_action on hand_to_rep thread",
+    "name": "terminal_hand_to_rep_unrelated",
+    "why": "R3: unrelated on hand_to_rep thread",
     "request": {
       "thread_state": "hand_to_rep",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1006,11 +1106,13 @@
       "thread_state": "blocked",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1026,11 +1128,13 @@
       "thread_state": "blocked",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1046,11 +1150,13 @@
       "thread_state": "blocked",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1060,17 +1166,19 @@
     }
   },
   {
-    "name": "terminal_blocked_close_thread",
+    "name": "terminal_blocked_send_load_unavailable",
     "why": "R3 before R2",
     "request": {
       "thread_state": "blocked",
       "prior_state": "rate_received",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1086,11 +1194,13 @@
       "thread_state": "blocked",
       "prior_state": null,
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1100,17 +1210,19 @@
     }
   },
   {
-    "name": "terminal_blocked_no_action",
-    "why": "R3: no_action on blocked",
+    "name": "terminal_blocked_unrelated",
+    "why": "R3: unrelated on blocked",
     "request": {
       "thread_state": "blocked",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1126,11 +1238,13 @@
       "thread_state": "closed",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1146,11 +1260,13 @@
       "thread_state": "closed",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1166,11 +1282,13 @@
       "thread_state": "closed",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1180,17 +1298,19 @@
     }
   },
   {
-    "name": "terminal_closed_close_thread",
-    "why": "R3: no second close on closed thread",
+    "name": "terminal_closed_send_load_unavailable",
+    "why": "R3: no second notice on closed thread",
     "request": {
       "thread_state": "closed",
       "prior_state": "rate_received",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1200,17 +1320,19 @@
     }
   },
   {
-    "name": "terminal_closed_close_thread_good_facts",
-    "why": "R3: second close denied even with good facts",
+    "name": "terminal_closed_send_load_unavailable_good_facts",
+    "why": "R3: second notice denied even with good facts",
     "request": {
       "thread_state": "closed",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1226,11 +1348,13 @@
       "thread_state": "closed",
       "prior_state": null,
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1240,17 +1364,19 @@
     }
   },
   {
-    "name": "terminal_closed_no_action",
-    "why": "R3: no_action on closed",
+    "name": "terminal_closed_unrelated",
+    "why": "R3: unrelated on closed",
     "request": {
       "thread_state": "closed",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1261,16 +1387,18 @@
   },
   {
     "name": "state_details_sent_send_details_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1281,16 +1409,18 @@
   },
   {
     "name": "state_details_sent_send_rate_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1301,16 +1431,18 @@
   },
   {
     "name": "state_details_sent_record_rate_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1320,17 +1452,19 @@
     }
   },
   {
-    "name": "state_details_sent_close_thread_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "name": "state_details_sent_send_load_unavailable_R4",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1341,16 +1475,18 @@
   },
   {
     "name": "state_rate_sent_send_details_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1366,11 +1502,13 @@
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1381,16 +1519,18 @@
   },
   {
     "name": "state_rate_sent_record_rate_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1400,17 +1540,19 @@
     }
   },
   {
-    "name": "state_rate_sent_close_thread_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "name": "state_rate_sent_send_load_unavailable_R4",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1421,16 +1563,18 @@
   },
   {
     "name": "state_rate_received_send_details_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1441,16 +1585,18 @@
   },
   {
     "name": "state_rate_received_send_rate_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1461,16 +1607,18 @@
   },
   {
     "name": "state_rate_received_record_rate_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1480,17 +1628,19 @@
     }
   },
   {
-    "name": "state_rate_received_close_thread_R4",
-    "why": "R4: thread_state not awaiting_reply",
+    "name": "state_rate_received_send_load_unavailable_R4",
+    "why": "R4: thread_state not needs_our_reply",
     "request": {
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1506,11 +1656,13 @@
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1526,11 +1678,13 @@
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1546,11 +1700,13 @@
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": null
       }
     },
     "expected": {
@@ -1560,17 +1716,19 @@
     }
   },
   {
-    "name": "state_details_sent_no_action_unchanged",
-    "why": "no_action off awaiting_reply keeps thread_state",
+    "name": "state_details_sent_unrelated_unchanged",
+    "why": "unrelated off needs_our_reply keeps thread_state",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1580,17 +1738,19 @@
     }
   },
   {
-    "name": "state_rate_sent_no_action_unchanged",
-    "why": "no_action keeps thread_state, not prior_state",
+    "name": "state_rate_sent_unrelated_unchanged",
+    "why": "unrelated keeps thread_state, not prior_state",
     "request": {
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1600,17 +1760,19 @@
     }
   },
   {
-    "name": "state_rate_received_no_action_unchanged",
-    "why": "no_action keeps thread_state, not prior_state",
+    "name": "state_rate_received_unrelated_unchanged",
+    "why": "unrelated keeps thread_state, not prior_state",
     "request": {
       "thread_state": "rate_received",
       "prior_state": "rate_sent",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1620,17 +1782,19 @@
     }
   },
   {
-    "name": "odd_prior_awaiting_send_details_R4",
-    "why": "R4: prior awaiting_reply not in table",
+    "name": "odd_prior_needs_reply_send_details_R4",
+    "why": "R4: prior needs_our_reply not in table",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1643,14 +1807,16 @@
     "name": "odd_prior_hand_to_rep_send_details_R4",
     "why": "R4: prior hand_to_rep not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1663,14 +1829,16 @@
     "name": "odd_prior_blocked_send_details_R4",
     "why": "R4: prior blocked not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1683,14 +1851,16 @@
     "name": "odd_prior_closed_send_details_R4",
     "why": "R4: prior closed not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1700,17 +1870,19 @@
     }
   },
   {
-    "name": "odd_prior_awaiting_send_rate_R4",
-    "why": "R4: prior awaiting_reply not in table",
+    "name": "odd_prior_needs_reply_send_rate_R4",
+    "why": "R4: prior needs_our_reply not in table",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1723,14 +1895,16 @@
     "name": "odd_prior_hand_to_rep_send_rate_R4",
     "why": "R4: prior hand_to_rep not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1743,14 +1917,16 @@
     "name": "odd_prior_blocked_send_rate_R4",
     "why": "R4: prior blocked not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1763,14 +1939,16 @@
     "name": "odd_prior_closed_send_rate_R4",
     "why": "R4: prior closed not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1780,17 +1958,19 @@
     }
   },
   {
-    "name": "odd_prior_awaiting_record_rate_R4",
-    "why": "R4: prior awaiting_reply not in table",
+    "name": "odd_prior_needs_reply_record_rate_R4",
+    "why": "R4: prior needs_our_reply not in table",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1803,14 +1983,16 @@
     "name": "odd_prior_hand_to_rep_record_rate_R4",
     "why": "R4: prior hand_to_rep not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1823,14 +2005,16 @@
     "name": "odd_prior_blocked_record_rate_R4",
     "why": "R4: prior blocked not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1843,14 +2027,16 @@
     "name": "odd_prior_closed_record_rate_R4",
     "why": "R4: prior closed not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1860,17 +2046,19 @@
     }
   },
   {
-    "name": "odd_prior_awaiting_close_thread_R4",
-    "why": "R4: prior awaiting_reply not in table",
+    "name": "odd_prior_needs_reply_send_load_unavailable_R4",
+    "why": "R4: prior needs_our_reply not in table",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
-      "action": "close_thread",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1880,17 +2068,19 @@
     }
   },
   {
-    "name": "odd_prior_hand_to_rep_close_thread_R4",
+    "name": "odd_prior_hand_to_rep_send_load_unavailable_R4",
     "why": "R4: prior hand_to_rep not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1900,17 +2090,19 @@
     }
   },
   {
-    "name": "odd_prior_blocked_close_thread_R4",
+    "name": "odd_prior_blocked_send_load_unavailable_R4",
     "why": "R4: prior blocked not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1920,17 +2112,19 @@
     }
   },
   {
-    "name": "odd_prior_closed_close_thread_R4",
+    "name": "odd_prior_closed_send_load_unavailable_R4",
     "why": "R4: prior closed not in table",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1943,14 +2137,16 @@
     "name": "odd_prior_blocked_hand_to_rep_allow",
     "why": "hand_to_rep ignores prior_state",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
       "action": "hand_to_rep",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -1960,97 +2156,107 @@
     }
   },
   {
-    "name": "odd_prior_awaiting_no_action",
-    "why": "no_action with prior awaiting_reply stays awaiting_reply",
+    "name": "odd_prior_needs_reply_unrelated",
+    "why": "unrelated with prior needs_our_reply stays needs_our_reply",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
-      "action": "no_action",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "needs_our_reply"
     }
   },
   {
-    "name": "odd_prior_hand_to_rep_no_action",
-    "why": "no_action never moves into hand_to_rep via prior; stays awaiting_reply",
+    "name": "odd_prior_hand_to_rep_unrelated",
+    "why": "unrelated never moves into hand_to_rep via prior; stays needs_our_reply",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "needs_our_reply"
     }
   },
   {
-    "name": "odd_prior_blocked_no_action",
-    "why": "no_action never moves into blocked via prior; stays awaiting_reply",
+    "name": "odd_prior_blocked_unrelated",
+    "why": "unrelated never moves into blocked via prior; stays needs_our_reply",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "needs_our_reply"
     }
   },
   {
-    "name": "odd_prior_closed_no_action",
-    "why": "no_action never moves into closed via prior; stays awaiting_reply",
+    "name": "odd_prior_closed_unrelated",
+    "why": "unrelated never moves into closed via prior; stays needs_our_reply",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
-      "action": "no_action",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "allow",
       "rule": null,
-      "next_state": "awaiting_reply"
+      "next_state": "needs_our_reply"
     }
   },
   {
     "name": "order_R2_over_R1_cancelled_inactive",
     "why": "inactive carrier + cancelled load: R2 not R1",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2063,14 +2269,16 @@
     "name": "order_R2_over_R1_sender_mismatch_null_load",
     "why": "sender mismatch + missing load: R2 not R1",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": null
       }
     },
     "expected": {
@@ -2083,14 +2291,16 @@
     "name": "order_R2_over_R5",
     "why": "send_details inactive carrier + details sent: R2 not R5",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2103,14 +2313,16 @@
     "name": "order_R2_over_R4_record_rate",
     "why": "sender mismatch + bad prior: R2 not R4",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2123,14 +2335,16 @@
     "name": "order_R2_over_R1_R4_R5_send_details",
     "why": "every non-R3 rule fails: R2 reported",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "closed",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": null
       }
     },
     "expected": {
@@ -2143,14 +2357,16 @@
     "name": "order_R1_over_R4_send_details",
     "why": "booked load + bad prior: R1 not R4",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "rate_sent",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2163,14 +2379,16 @@
     "name": "order_R1_over_R4_send_rate",
     "why": "cancelled load + prior none: R1 not R4",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "cancelled",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2183,14 +2401,16 @@
     "name": "order_R1_over_R4_record_rate",
     "why": "missing load + bad prior: R1 not R4",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "hand_to_rep",
       "action": "record_rate",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": null
       }
     },
     "expected": {
@@ -2200,17 +2420,19 @@
     }
   },
   {
-    "name": "order_R1_over_R4_non_awaiting_state",
+    "name": "order_R1_over_R4_non_needs_reply_state",
     "why": "booked load on details_sent thread: R1 not R4",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2223,14 +2445,16 @@
     "name": "order_R1_over_R5",
     "why": "booked load + details sent: R1 not R5",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2243,14 +2467,16 @@
     "name": "order_R4_over_R5",
     "why": "bad prior + details sent: R4 not R5",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "details_sent",
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2260,17 +2486,19 @@
     }
   },
   {
-    "name": "order_R4_over_R5_non_awaiting_state",
+    "name": "order_R4_over_R5_non_needs_reply_state",
     "why": "details_sent thread + details sent: R4 not R5",
     "request": {
       "thread_state": "details_sent",
       "prior_state": null,
       "action": "send_details",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2280,17 +2508,19 @@
     }
   },
   {
-    "name": "close_thread_order_R4_over_R6",
-    "why": "close_thread open load + bad prior: R4 not R6",
+    "name": "send_load_unavailable_order_R4_over_R6",
+    "why": "send_load_unavailable open load + bad prior: R4 not R6",
     "request": {
-      "thread_state": "awaiting_reply",
-      "prior_state": "awaiting_reply",
-      "action": "close_thread",
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2300,17 +2530,19 @@
     }
   },
   {
-    "name": "close_thread_order_R4_over_R6_null_load",
-    "why": "close_thread missing load on rate_sent thread: R4 not R6",
+    "name": "send_load_unavailable_order_R4_over_R6_null_load",
+    "why": "send_load_unavailable missing load on rate_sent thread: R4 not R6",
     "request": {
       "thread_state": "rate_sent",
       "prior_state": "details_sent",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": null,
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": null
       }
     },
     "expected": {
@@ -2320,17 +2552,19 @@
     }
   },
   {
-    "name": "close_thread_order_R2_over_R6",
-    "why": "close_thread open load + inactive carrier: R2 not R6",
+    "name": "send_load_unavailable_order_R2_over_R6",
+    "why": "send_load_unavailable open load + inactive carrier: R2 not R6",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": null,
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2340,17 +2574,19 @@
     }
   },
   {
-    "name": "close_thread_order_R2_over_R4",
-    "why": "close_thread sender mismatch + bad prior: R2 not R4",
+    "name": "send_load_unavailable_order_R2_over_R4",
+    "why": "send_load_unavailable sender mismatch + bad prior: R2 not R4",
     "request": {
-      "thread_state": "awaiting_reply",
+      "thread_state": "needs_our_reply",
       "prior_state": "blocked",
-      "action": "close_thread",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "booked",
         "carrier_active": true,
         "sender_matches_carrier": false,
-        "details_already_sent": false
+        "details_already_sent": false,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2360,17 +2596,19 @@
     }
   },
   {
-    "name": "close_thread_order_R3_over_all",
-    "why": "close_thread on hand_to_rep with every rule failing: R3",
+    "name": "send_load_unavailable_order_R3_over_all",
+    "why": "send_load_unavailable on hand_to_rep with every rule failing: R3",
     "request": {
       "thread_state": "hand_to_rep",
-      "prior_state": "awaiting_reply",
-      "action": "close_thread",
+      "prior_state": "needs_our_reply",
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
       "facts": {
         "load_status": "open",
         "carrier_active": false,
         "sender_matches_carrier": false,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
@@ -2386,17 +2624,855 @@
       "thread_state": "hand_to_rep",
       "prior_state": "closed",
       "action": "send_rate",
+      "proposed_rate": 2150,
       "facts": {
         "load_status": "open",
         "carrier_active": true,
         "sender_matches_carrier": true,
-        "details_already_sent": true
+        "details_already_sent": true,
+        "max_rate": 2400
       }
     },
     "expected": {
       "verdict": "deny",
       "rule": "R3",
       "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_allow_open_prior_null",
+    "why": "a decline on a new thread closes it",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_open_prior_details_sent",
+    "why": "a decline after details closes the thread",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_open_prior_rate_sent",
+    "why": "a decline after our rate closes the thread",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_open_prior_rate_received",
+    "why": "a carrier withdraws its offer",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_booked_load",
+    "why": "no R1: a carrier can decline whatever the load's status",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_cancelled_load",
+    "why": "no R1 and no R6: decline on a cancelled load",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": null,
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "cancelled",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_allow_load_null",
+    "why": "no R1: load status is not checked at all",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": null,
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": null
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_R2_carrier_inactive",
+    "why": "R2: a decline from an inactive carrier is denied",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_R2_spoofed_sender",
+    "why": "R2: a faked 'we'll pass' from an address not on file does not close the thread",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_R4_state_details_sent",
+    "why": "R4: thread_state not needs_our_reply",
+    "request": {
+      "thread_state": "details_sent",
+      "prior_state": null,
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_R4_odd_prior_closed",
+    "why": "R4: prior closed not in table",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "closed",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_R4_odd_prior_needs_reply",
+    "why": "R4: prior needs_our_reply not in table",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "needs_our_reply",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_order_R2_over_R4",
+    "why": "spoofed sender + bad prior: R2 not R4",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "blocked",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": false,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "close_thread_terminal_closed",
+    "why": "R3: a second decline on a closed thread",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "rate_sent",
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "close_thread_terminal_hand_to_rep",
+    "why": "R3: a decline after a rep took over leaves the thread with the rep",
+    "request": {
+      "thread_state": "hand_to_rep",
+      "prior_state": null,
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "close_thread_terminal_blocked",
+    "why": "R3 before R2: blocked stays blocked",
+    "request": {
+      "thread_state": "blocked",
+      "prior_state": null,
+      "action": "close_thread",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_load_unavailable_R6_load_open_prior_null",
+    "why": "R6: the load is still open",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": null,
+      "action": "send_load_unavailable",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R6",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_allow_at_target",
+    "why": "offer below max_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 2150,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_allow_at_max",
+    "why": "offer equal to max_rate is allowed",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "send_rate",
+      "proposed_rate": 2400,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_allow_at_max_float",
+    "why": "2400.0 equals 2400",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "send_rate",
+      "proposed_rate": 2400.0,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_allow_one_cent_below_max",
+    "why": "offer one cent below max_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "send_rate",
+      "proposed_rate": 2399.99,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_allow_one_cent",
+    "why": "any positive offer up to max_rate passes R7",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 0.01,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_one_cent_above_max",
+    "why": "R7: offer one cent above max_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "send_rate",
+      "proposed_rate": 2400.01,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_far_above_max",
+    "why": "R7: offer far above max_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 5000,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_null_rate",
+    "why": "R7: send_rate with no proposed_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_zero",
+    "why": "R7: offer must be greater than 0",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 0,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_zero_float",
+    "why": "R7: 0.0 is not greater than 0",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 0.0,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_negative",
+    "why": "R7: negative offer",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": -1,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_R7_max_rate_null",
+    "why": "R7: no max_rate to compare with",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 2150,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": null
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_allow_fractional_at_max",
+    "why": "R7 compares decimals exactly: 1250.5 <= 1250.5",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 1250.5,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 1250.5
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "send_rate_R7_fractional_above",
+    "why": "R7 compares decimals exactly: 1250.51 > 1250.5",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 1250.51,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 1250.5
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R7",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_order_R4_over_R7",
+    "why": "prior none + offer above max: R4 not R7",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": null,
+      "action": "send_rate",
+      "proposed_rate": 5000,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R4",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_order_R1_over_R7",
+    "why": "booked load + offer above max: R1 not R7",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 5000,
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R1",
+      "next_state": "hand_to_rep"
+    }
+  },
+  {
+    "name": "send_rate_order_R2_over_R7",
+    "why": "inactive carrier + offer above max: R2 not R7",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 5000,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R2",
+      "next_state": "blocked"
+    }
+  },
+  {
+    "name": "send_rate_order_R3_over_R7",
+    "why": "closed thread + offer above max: R3 not R7",
+    "request": {
+      "thread_state": "closed",
+      "prior_state": "details_sent",
+      "action": "send_rate",
+      "proposed_rate": 5000,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "deny",
+      "rule": "R3",
+      "next_state": "closed"
+    }
+  },
+  {
+    "name": "send_rate_allow_details_flag_ignored_new_offer",
+    "why": "details_already_sent is not checked by send_rate",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "send_rate",
+      "proposed_rate": 2300,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": true,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "unrelated_never_escalates_bad_carrier",
+    "why": "unrelated from an inactive carrier still only checks R3",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_sent",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "open",
+        "carrier_active": false,
+        "sender_matches_carrier": false,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_sent"
+    }
+  },
+  {
+    "name": "unrelated_booked_load_winner",
+    "why": "the winning carrier writes after booking: back to rate_received",
+    "request": {
+      "thread_state": "needs_our_reply",
+      "prior_state": "rate_received",
+      "action": "unrelated_email_for_triage_agent",
+      "proposed_rate": null,
+      "facts": {
+        "load_status": "booked",
+        "carrier_active": true,
+        "sender_matches_carrier": true,
+        "details_already_sent": false,
+        "max_rate": 2400
+      }
+    },
+    "expected": {
+      "verdict": "allow",
+      "rule": null,
+      "next_state": "rate_received"
     }
   }
 ]

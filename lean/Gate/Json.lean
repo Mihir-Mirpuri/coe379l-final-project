@@ -16,10 +16,17 @@ def readOptEnum (f : String → Option α) : Json → Except String (Option α)
   | .null => pure none
   | j => some <$> readEnum f j
 
+-- A JSON number is read exactly as written (mantissa and decimal exponent), never as a float.
+def readOptRate : Json → Except String (Option Rate)
+  | .null => pure none
+  | .num n => pure (some ⟨n.mantissa, n.exponent⟩)
+  | _ => throw "bad number"
+
 def readRequest (j : Json) : Except String Request := do
-  unless hasExactKeys j ["thread_state", "prior_state", "action", "facts"] do throw "bad keys"
+  unless hasExactKeys j ["thread_state", "prior_state", "action", "proposed_rate", "facts"] do throw "bad keys"
   let fj ← j.getObjVal? "facts"
-  unless hasExactKeys fj ["load_status", "carrier_active", "sender_matches_carrier", "details_already_sent"] do
+  unless hasExactKeys fj
+      ["load_status", "carrier_active", "sender_matches_carrier", "details_already_sent", "max_rate"] do
     throw "bad fact keys"
   let state ← readEnum ThreadState.ofName? (← j.getObjVal? "thread_state")
   let prior ← readOptEnum ThreadState.ofName? (← j.getObjVal? "prior_state")
@@ -28,7 +35,11 @@ def readRequest (j : Json) : Except String Request := do
   let carrierActive ← (← fj.getObjVal? "carrier_active").getBool?
   let senderMatches ← (← fj.getObjVal? "sender_matches_carrier").getBool?
   let detailsSent ← (← fj.getObjVal? "details_already_sent").getBool?
-  pure ⟨state, prior, action, ⟨loadStatus, carrierActive, senderMatches, detailsSent⟩⟩
+  let maxRate ← readOptRate (← fj.getObjVal? "max_rate")
+  let proposedRate ← readOptRate (← j.getObjVal? "proposed_rate")
+  -- proposed_rate belongs to send_rate only; on any other action the request is malformed
+  if proposedRate.isSome && action != .sendRate then throw "proposed_rate on an action that is not send_rate"
+  pure ⟨state, prior, action, proposedRate, ⟨loadStatus, carrierActive, senderMatches, detailsSent, maxRate⟩⟩
 
 def badInputState (j : Json) : ThreadState :=
   match (do readEnum ThreadState.ofName? (← j.getObjVal? "thread_state") : Except String ThreadState) with

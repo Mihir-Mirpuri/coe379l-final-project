@@ -1,8 +1,10 @@
 """The worker: one loop, one email at a time, from the inbox to a sent reply or a logged denial.
 
 For each unread email:
-  insert into emails -> extract() -> find or create the thread for (load, MC) -> move it to
-  awaiting_reply if it is in details_sent, rate_sent or rate_received -> build facts -> gate ->
+  insert into emails -> extract() (Claude is asked before any thread is created) -> route by load
+  status (plain code) -> unrelated mail with no thread: log it and stop, no thread is created ->
+  no real load or carrier: triage -> find or create the thread for (load, MC) -> move it to
+  needs_our_reply if it is in details_sent, rate_sent or rate_received -> build facts -> gate ->
   on deny: log and route the thread; on allow: log intent -> execute -> update thread -> log done
   -> mark read.
 Then threads waiting 5 minutes or more go to hand_to_rep.
@@ -21,16 +23,16 @@ import logging
 import time
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-from decimal import Decimal
 from typing import Callable, Optional
 
 from contracts.adapters import CarrierAdapter, LoadAdapter, MailAdapter
 from contracts.enums import Action, ThreadState
 from contracts.models import Email
 
+from agent.ai.checks import route_by_load_status
 from agent.runtime import timeout
 from agent.runtime.executor import execute
-from agent.runtime.facts import gate_request
+from agent.runtime.facts import gate_request, in_cents
 from agent.runtime.store import Thread
 
 log = logging.getLogger(__name__)
@@ -45,7 +47,7 @@ def utc_now() -> datetime:
 @dataclass(frozen=True)
 class Outcome:
     email_id: str
-    kind: str  # done, denied, triage, skipped
+    kind: str  # done, denied, triage, unrelated, skipped
     action: Optional[str] = None
     rule: Optional[str] = None
     thread_id: Optional[int] = None
@@ -54,10 +56,10 @@ class Outcome:
 
 
 def _moved_to(thread: Thread, state: ThreadState) -> Thread:
-    """The thread in its new state; prior_state and awaiting_since only mean something in awaiting_reply."""
-    if state == ThreadState.AWAITING_REPLY:
+    """The thread in its new state; prior_state and needs_reply_since only mean something in needs_our_reply."""
+    if state == ThreadState.NEEDS_OUR_REPLY:
         return replace(thread, state=state)
-    return replace(thread, state=state, prior_state=None, awaiting_since=None)
+    return replace(thread, state=state, prior_state=None, needs_reply_since=None)
 
 
 class Worker:
@@ -102,20 +104,43 @@ class Worker:
         action = Action(proposal.action)
         load_id = proposal.load_id or (known.load_id if known else None)
         mc = proposal.mc_number or (known.mc_number if known else None)
+        load = self.loads.get(load_id) if load_id else None
+        carrier = self.carriers.get(mc) if mc else None
+
+        # Plain code, before the gate. On a booked or cancelled load: the carrier that won it is
+        # writing about the shipment (unrelated to triage); anyone else gets the unavailable notice.
+        action, failure = route_by_load_status(action, load, mc, proposal.check_failures)
+        # A rate can only be recorded and acknowledged if there is one.
+        if action == Action.RECORD_RATE and in_cents(proposal.rate_usd) is None:
+            action, failure = Action.HAND_TO_REP, "rate_not_number"
+        if failure and failure not in proposal.check_failures:
+            proposal.check_failures.append(failure)
+
+        real = load is not None and carrier is not None
+        thread = self.store.find_thread(load_id, mc) if real else None
+
+        # Unrelated mail that belongs to no existing thread: no thread is created.
+        if action == Action.UNRELATED and thread is None:
+            self.store.log("unrelated", now, email_id=email.id, proposed_action=action.value)
+            self._mark_read(email.id)
+            return Outcome(email.id, "unrelated", action.value)
 
         # No real load or carrier: no thread. A rep looks at it from the triage queue.
-        if not load_id or not mc or self.loads.get(load_id) is None or self.carriers.get(mc) is None:
+        if not real:
             self.store.log("triage", now, email_id=email.id, proposed_action=action.value)
             self._mark_read(email.id)
             return Outcome(email.id, "triage", action.value)
 
-        thread = self.store.find_thread(load_id, mc) or self.store.create_thread(load_id, mc, now)
+        thread = thread or self.store.create_thread(load_id, mc, now)
         if thread.state in ACTIVE_STATES:
-            thread = replace(thread, state=ThreadState.AWAITING_REPLY, prior_state=thread.state, awaiting_since=now)
+            thread = replace(thread, state=ThreadState.NEEDS_OUR_REPLY, prior_state=thread.state, needs_reply_since=now)
             self.store.save_thread(thread)
         self.store.set_email_thread(email, thread.thread_id)
 
-        result = self.gate(gate_request(thread, action, email, self.loads, self.carriers))
+        # The rate we would offer, in whole cents. The gate checks this exact number (R7) and
+        # the reply quotes it.
+        offer = in_cents(proposal.our_rate_usd) if action == Action.SEND_RATE else None
+        result = self.gate(gate_request(thread, action, email, self.loads, self.carriers, offer))
         next_state = ThreadState(result["next_state"])
         common = dict(email_id=email.id, thread_id=thread.thread_id, proposed_action=action.value,
                       verdict=result["verdict"], state_before=thread.state.value)
@@ -127,12 +152,16 @@ class Worker:
             return Outcome(email.id, "denied", action.value, result["rule"], thread.thread_id, next_state.value)
 
         intent_id = self.store.log("intent", now, state_after=next_state.value, **common)
-        sent_id = execute(action, email, self.loads.get(load_id), self.mail)
+        rate = offer
+        if action == Action.RECORD_RATE:
+            # Save the carrier's rate first; the acknowledgment quotes the saved value.
+            thread = replace(thread, latest_rate=in_cents(proposal.rate_usd))
+            self.store.save_thread(thread)
+            rate = self.store.get_thread(thread.thread_id).latest_rate
+        sent_id = execute(action, email, load, self.mail, rate)
         updated = _moved_to(thread, next_state)
         if action == Action.SEND_DETAILS:
             updated = replace(updated, details_sent=True)
-        if action == Action.RECORD_RATE and proposal.rate_usd is not None:
-            updated = replace(updated, latest_rate=Decimal(str(proposal.rate_usd)))
         self.store.save_thread(updated)
         self.store.log("done", self.clock(), intent_id=intent_id, state_after=next_state.value, **common)
         self._mark_read(email.id)

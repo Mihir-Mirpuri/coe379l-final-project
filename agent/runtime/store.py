@@ -25,7 +25,7 @@ class Thread:
     mc_number: str
     state: ThreadState
     prior_state: Optional[ThreadState] = None
-    awaiting_since: Optional[datetime] = None
+    needs_reply_since: Optional[datetime] = None
     details_sent: bool = False
     latest_rate: Optional[Decimal] = None
 
@@ -38,7 +38,7 @@ class Thread:
 @dataclass(frozen=True)
 class LogEntry:
     log_id: int
-    kind: str  # intent, done, denied, timeout, triage, recovery
+    kind: str  # intent, done, denied, timeout, triage, unrelated, recovery
     email_id: Optional[str] = None
     thread_id: Optional[int] = None
     intent_id: Optional[int] = None
@@ -51,7 +51,7 @@ class LogEntry:
 
 
 # Log kinds that end the handling of an email.
-FINAL_KINDS = ("done", "denied", "triage", "recovery")
+FINAL_KINDS = ("done", "denied", "triage", "unrelated", "recovery")
 
 LOG_FIELDS = ("email_id", "thread_id", "intent_id", "proposed_action", "verdict", "rule",
               "state_before", "state_after")
@@ -83,7 +83,7 @@ class InMemoryStore:
         return next((t for t in self.threads.values() if (t.load_id, t.mc_number) == (load_id, mc_number)), None)
 
     def create_thread(self, load_id: str, mc_number: str, now: datetime) -> Thread:
-        t = Thread(next(self._thread_ids), load_id, mc_number, ThreadState.AWAITING_REPLY, None, now)
+        t = Thread(next(self._thread_ids), load_id, mc_number, ThreadState.NEEDS_OUR_REPLY, None, now)
         self.threads[t.thread_id] = t
         return t
 
@@ -93,9 +93,9 @@ class InMemoryStore:
     def save_thread(self, thread: Thread) -> None:
         self.threads[thread.thread_id] = thread
 
-    def threads_awaiting_since_before(self, cutoff: datetime) -> list[Thread]:
+    def threads_needing_reply_since_before(self, cutoff: datetime) -> list[Thread]:
         return [t for t in self.threads.values()
-                if t.state == ThreadState.AWAITING_REPLY and t.awaiting_since and t.awaiting_since <= cutoff]
+                if t.state == ThreadState.NEEDS_OUR_REPLY and t.needs_reply_since and t.needs_reply_since <= cutoff]
 
     # log
     def log(self, kind: str, now: datetime, **fields) -> int:
@@ -148,7 +148,7 @@ class PostgresStore:
             thread_id=row["thread_id"], load_id=row["load_id"], mc_number=row["mc_number"],
             state=ThreadState(row["state"]),
             prior_state=ThreadState(row["prior_state"]) if row["prior_state"] else None,
-            awaiting_since=row["awaiting_since"], details_sent=row["details_sent"], latest_rate=row["latest_rate"],
+            needs_reply_since=row["needs_reply_since"], details_sent=row["details_sent"], latest_rate=row["latest_rate"],
         )
 
     def find_thread(self, load_id: str, mc_number: str) -> Optional[Thread]:
@@ -157,8 +157,8 @@ class PostgresStore:
 
     def create_thread(self, load_id: str, mc_number: str, now: datetime) -> Thread:
         return self._thread(self.conn.execute(
-            """INSERT INTO email_threads (load_id, mc_number, state, prior_state, awaiting_since)
-               VALUES (%s, %s, 'awaiting_reply', NULL, %s) RETURNING *""",
+            """INSERT INTO email_threads (load_id, mc_number, state, prior_state, needs_reply_since)
+               VALUES (%s, %s, 'needs_our_reply', NULL, %s) RETURNING *""",
             (load_id, mc_number, now)).fetchone())
 
     def get_thread(self, thread_id: int) -> Thread:
@@ -167,16 +167,16 @@ class PostgresStore:
 
     def save_thread(self, t: Thread) -> None:
         self.conn.execute(
-            """UPDATE email_threads SET state = %s, prior_state = %s, awaiting_since = %s,
+            """UPDATE email_threads SET state = %s, prior_state = %s, needs_reply_since = %s,
                       details_sent = %s, latest_rate = %s
                WHERE thread_id = %s""",
-            (t.state.value, t.prior_state.value if t.prior_state else None, t.awaiting_since,
+            (t.state.value, t.prior_state.value if t.prior_state else None, t.needs_reply_since,
              t.details_sent, t.latest_rate, t.thread_id),
         )
 
-    def threads_awaiting_since_before(self, cutoff: datetime) -> list[Thread]:
+    def threads_needing_reply_since_before(self, cutoff: datetime) -> list[Thread]:
         rows = self.conn.execute(
-            "SELECT * FROM email_threads WHERE state = 'awaiting_reply' AND awaiting_since <= %s ORDER BY thread_id",
+            "SELECT * FROM email_threads WHERE state = 'needs_our_reply' AND needs_reply_since <= %s ORDER BY thread_id",
             (cutoff,)).fetchall()
         return [self._thread(r) for r in rows]
 

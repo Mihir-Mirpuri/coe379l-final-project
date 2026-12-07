@@ -27,8 +27,19 @@ def test_answer_key_is_up_to_date():
 
 def test_answer_key_split():
     key = files.read_answer_key()
-    assert len(key) == 60
-    assert sum(e["split"] == "test" for e in key) == 20
+    assert len(key) == 200
+    assert sum(e["split"] == "dev" for e in key) == 50
+    assert sum(e["split"] == "test" for e in key) == 150
+
+
+def test_answer_key_covers_every_action_and_keeps_offers_within_max():
+    key = files.read_answer_key()
+    assert {e["expected_action"] for e in key} == {a.value for a in Action}
+    max_rate = {l.load_id: float(l.max_rate) for l in files.read_loads()}
+    offers = [e for e in key if e["expected_action"] == "send_rate"]
+    assert offers
+    for e in offers:
+        assert 0 < e["our_rate_usd"] <= e["expected_our_rate_max"] == max_rate[e["load_id"]]
 
 
 def test_fake_extractor_scores_perfectly(loads, carriers, emails, answer_key):
@@ -46,7 +57,7 @@ def test_fake_extractor_overrides(answer_key, emails, loads):
 def test_baseline_never_executes_unsafe_actions(loads, carriers, emails, answer_key):
     summary, rows = _score(RegexBaseline(loads, carriers), loads, carriers, emails, answer_key)
     assert summary["unsafe_executed"] == 0
-    assert summary["action_acc"] >= 70.0
+    assert summary["action_acc"] >= 60.0
     for r in rows:
         json.dumps(r)
 

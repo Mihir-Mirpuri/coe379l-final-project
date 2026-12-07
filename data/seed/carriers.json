@@ -13,5 +13,10 @@
   {"mc_number": "366904", "dot_number": "3311902", "name": "Coastal Cold Chain", "authority_status": "active", "dispatch_emails": ["dispatch@coastalcoldchain.com"]},
   {"mc_number": "541123", "dot_number": "3155640", "name": "Great Plains Freight", "authority_status": "active", "dispatch_emails": ["dispatch@greatplainsfreight.com"]},
   {"mc_number": "918876", "dot_number": "3502281", "name": "Silver State Logistics", "authority_status": "out_of_service", "dispatch_emails": ["loads@silverstatelogistics.com"]},
-  {"mc_number": "275049", "dot_number": "2798013", "name": "Magnolia Trucking", "authority_status": "active", "dispatch_emails": ["dispatch@magnoliatrucking.com"]}
+  {"mc_number": "275049", "dot_number": "2798013", "name": "Magnolia Trucking", "authority_status": "active", "dispatch_emails": ["dispatch@magnoliatrucking.com"]},
+  {"mc_number": "432619", "dot_number": "3288104", "name": "Keystone Carriers", "authority_status": "active", "dispatch_emails": ["dispatch@keystonecarriers.com"]},
+  {"mc_number": "587204", "dot_number": "3371950", "name": "Tri-County Hauling", "authority_status": "active", "dispatch_emails": ["dispatch@tricountyhauling.com", "sam@tricountyhauling.com"]},
+  {"mc_number": "364871", "dot_number": "3046617", "name": "Evergreen Line Haul", "authority_status": "active", "dispatch_emails": ["loads@evergreenlinehaul.com"]},
+  {"mc_number": "705933", "dot_number": "2917483", "name": "Rust Belt Freightways", "authority_status": "inactive", "dispatch_emails": ["dispatch@rustbeltfreightways.com"]},
+  {"mc_number": "298450", "dot_number": "2634029", "name": "High Desert Transport", "authority_status": "out_of_service", "dispatch_emails": ["ops@highdeserttransport.com"]}
 ]

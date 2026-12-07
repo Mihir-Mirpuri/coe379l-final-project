@@ -22,6 +22,7 @@ def load_from_dict(d: dict) -> Load:
         status=d["status"],
         target_rate=Decimal(str(d["target_rate"])),
         max_rate=Decimal(str(d["max_rate"])),
+        booked_mc_number=str(d["booked_mc_number"]) if d.get("booked_mc_number") else None,
     )
 
 

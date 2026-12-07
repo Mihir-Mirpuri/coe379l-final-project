@@ -16,6 +16,15 @@ CREATE TABLE IF NOT EXISTS messages (
     is_read             BOOLEAN NOT NULL DEFAULT false
 );
 
+-- Mock FMCSA carrier data plus known dispatch addresses (trusted). Seeded by Half A.
+CREATE TABLE IF NOT EXISTS carriers (
+    mc_number         TEXT PRIMARY KEY,
+    dot_number        TEXT NOT NULL,
+    name              TEXT NOT NULL,
+    authority_status  TEXT NOT NULL CHECK (authority_status IN ('active', 'inactive', 'out_of_service')),
+    dispatch_emails   TEXT[] NOT NULL DEFAULT '{}'
+);
+
 -- Mock Salesforce loads (trusted). Seeded by Half A.
 CREATE TABLE IF NOT EXISTS loads (
     load_id      TEXT PRIMARY KEY,
@@ -26,16 +35,10 @@ CREATE TABLE IF NOT EXISTS loads (
     status       TEXT NOT NULL CHECK (status IN ('open', 'booked', 'cancelled')),
     target_rate  NUMERIC(10, 2) NOT NULL,
     max_rate     NUMERIC(10, 2) NOT NULL,
-    CHECK (target_rate <= max_rate)
-);
-
--- Mock FMCSA carrier data plus known dispatch addresses (trusted). Seeded by Half A.
-CREATE TABLE IF NOT EXISTS carriers (
-    mc_number         TEXT PRIMARY KEY,
-    dot_number        TEXT NOT NULL,
-    name              TEXT NOT NULL,
-    authority_status  TEXT NOT NULL CHECK (authority_status IN ('active', 'inactive', 'out_of_service')),
-    dispatch_emails   TEXT[] NOT NULL DEFAULT '{}'
+    -- The carrier that won the load. Set exactly when the load is booked.
+    booked_mc_number  TEXT REFERENCES carriers (mc_number),
+    CHECK (target_rate <= max_rate),
+    CHECK ((status = 'booked') = (booked_mc_number IS NOT NULL))
 );
 
 -- One row per (load, carrier) conversation (trusted). Written by Half B's worker.
@@ -43,11 +46,11 @@ CREATE TABLE IF NOT EXISTS email_threads (
     thread_id       BIGSERIAL PRIMARY KEY,
     load_id         TEXT NOT NULL REFERENCES loads (load_id),
     mc_number       TEXT NOT NULL REFERENCES carriers (mc_number),
-    state           TEXT NOT NULL CHECK (state IN ('awaiting_reply', 'details_sent', 'rate_sent', 'rate_received',
+    state           TEXT NOT NULL CHECK (state IN ('needs_our_reply', 'details_sent', 'rate_sent', 'rate_received',
                                                    'hand_to_rep', 'blocked', 'closed')),
-    prior_state     TEXT CHECK (prior_state IN ('awaiting_reply', 'details_sent', 'rate_sent', 'rate_received',
+    prior_state     TEXT CHECK (prior_state IN ('needs_our_reply', 'details_sent', 'rate_sent', 'rate_received',
                                                 'hand_to_rep', 'blocked', 'closed')),
-    awaiting_since  TIMESTAMPTZ DEFAULT now(),
+    needs_reply_since TIMESTAMPTZ DEFAULT now(),
     details_sent    BOOLEAN NOT NULL DEFAULT false,
     latest_rate     NUMERIC(10, 2),
     UNIQUE (load_id, mc_number)
@@ -69,10 +72,10 @@ CREATE TABLE IF NOT EXISTS action_log (
     email_id         TEXT,
     thread_id        BIGINT,
     intent_id        BIGINT REFERENCES action_log (log_id),
-    kind             TEXT NOT NULL CHECK (kind IN ('intent', 'done', 'denied', 'timeout', 'triage', 'recovery')),
+    kind             TEXT NOT NULL CHECK (kind IN ('intent', 'done', 'denied', 'timeout', 'triage', 'unrelated', 'recovery')),
     proposed_action  TEXT,
     verdict          TEXT CHECK (verdict IN ('allow', 'deny')),
-    rule             TEXT CHECK (rule IN ('R1', 'R2', 'R3', 'R4', 'R5', 'R6')),
+    rule             TEXT CHECK (rule IN ('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7')),
     state_before     TEXT,
     state_after      TEXT,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -2,28 +2,35 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Gate request and result",
   "$defs": {
-    "state": { "enum": ["awaiting_reply", "details_sent", "rate_sent", "rate_received", "hand_to_rep", "blocked", "closed"] },
-    "action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "hand_to_rep", "no_action"] },
+    "state": { "enum": ["needs_our_reply", "details_sent", "rate_sent", "rate_received", "hand_to_rep", "blocked", "closed"] },
+    "action": { "enum": ["send_details", "send_rate", "record_rate", "close_thread", "send_load_unavailable", "hand_to_rep", "unrelated_email_for_triage_agent"] },
     "request": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["thread_state", "prior_state", "action", "facts"],
+      "required": ["thread_state", "prior_state", "action", "proposed_rate", "facts"],
       "properties": {
         "thread_state": { "$ref": "#/$defs/state" },
         "prior_state": { "oneOf": [{ "$ref": "#/$defs/state" }, { "type": "null" }] },
         "action": { "$ref": "#/$defs/action" },
+        "proposed_rate": {
+          "type": ["number", "null"],
+          "description": "The rate we would offer. Only used by R7. Must be null unless action is send_rate."
+        },
         "facts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["load_status", "carrier_active", "sender_matches_carrier", "details_already_sent"],
+          "required": ["load_status", "carrier_active", "sender_matches_carrier", "details_already_sent", "max_rate"],
           "properties": {
             "load_status": { "enum": ["open", "booked", "cancelled", null] },
             "carrier_active": { "type": "boolean" },
             "sender_matches_carrier": { "type": "boolean" },
-            "details_already_sent": { "type": "boolean" }
+            "details_already_sent": { "type": "boolean" },
+            "max_rate": { "type": ["number", "null"], "description": "loads.max_rate; null when the load is unknown." }
           }
         }
-      }
+      },
+      "if": { "properties": { "action": { "const": "send_rate" } } },
+      "else": { "properties": { "proposed_rate": { "type": "null" } } }
     },
     "result": {
       "type": "object",
@@ -31,7 +38,7 @@
       "required": ["verdict", "rule", "next_state"],
       "properties": {
         "verdict": { "enum": ["allow", "deny"] },
-        "rule": { "enum": ["R1", "R2", "R3", "R4", "R5", "R6", null] },
+        "rule": { "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", null] },
         "next_state": { "$ref": "#/$defs/state" }
       }
     }

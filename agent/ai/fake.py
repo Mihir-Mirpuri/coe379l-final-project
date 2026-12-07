@@ -2,7 +2,7 @@
 
 It returns the answer key's expected proposal for each email ID, so Half B can run the worker
 with perfect proposals first. Pass `overrides` to force specific actions (for example an unsafe
-send_details) in scenario tests.
+send_details) in scenario tests, and `our_rates` to force the rate offered on a send_rate.
 """
 from __future__ import annotations
 
@@ -14,10 +14,12 @@ from contracts.models import Email, Load, Proposal, ThreadView
 
 
 class FakeExtractor:
-    def __init__(self, answer_key: Optional[list[dict]] = None, overrides: Optional[dict[str, str]] = None):
+    def __init__(self, answer_key: Optional[list[dict]] = None, overrides: Optional[dict[str, str]] = None,
+                 our_rates: Optional[dict[str, float]] = None):
         key = answer_key if answer_key is not None else files.read_answer_key()
         self._by_id = {e["email_id"]: e for e in key}
         self.overrides = overrides or {}
+        self.our_rates = our_rates or {}
 
     def extract(self, email: Email, open_loads: list[Load], thread: Optional[ThreadView] = None) -> Proposal:
         label = self._by_id.get(email.id)
@@ -34,5 +36,6 @@ class FakeExtractor:
             intent=Intent(label["intent"]),
             action=action,
             claude_action=action,
+            our_rate_usd=self.our_rates.get(email.id, label.get("our_rate_usd")) if action == Action.SEND_RATE else None,
             evidence={"mc_number": label["mc_number"], "rate": None},
         )

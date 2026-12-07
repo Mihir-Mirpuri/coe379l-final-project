@@ -1,5 +1,5 @@
 inductive ThreadState where
-  | awaitingReply
+  | needsOurReply
   | detailsSent
   | rateSent
   | rateReceived
@@ -13,8 +13,9 @@ inductive Action where
   | sendRate
   | recordRate
   | closeThread
+  | sendLoadUnavailable
   | handToRep
-  | noAction
+  | unrelated
 deriving DecidableEq, Repr
 
 inductive LoadStatus where
@@ -30,6 +31,7 @@ inductive Rule where
   | R4
   | R5
   | R6
+  | R7
 deriving DecidableEq, Repr
 
 inductive Verdict where
@@ -37,8 +39,28 @@ inductive Verdict where
   | deny
 deriving DecidableEq, Repr
 
+-- A dollar amount written as a decimal: `mantissa / 10 ^ exponent`. 2400.50 is ⟨240050, 2⟩.
+-- This is the shape of a JSON number, so the gate compares rates exactly, with no rounding.
+structure Rate where
+  mantissa : Int
+  exponent : Nat
+deriving DecidableEq, Repr
+
+-- a / 10^ea > 0
+def Rate.Pos (a : Rate) : Prop := 0 < a.mantissa
+
+-- a.mantissa / 10^a.exponent ≤ b.mantissa / 10^b.exponent, with both sides multiplied by
+-- 10^a.exponent * 10^b.exponent so that only whole numbers are compared
+def Rate.Le (a b : Rate) : Prop :=
+  a.mantissa * (10 : Int) ^ b.exponent ≤ b.mantissa * (10 : Int) ^ a.exponent
+
+instance (a : Rate) : Decidable a.Pos := inferInstanceAs (Decidable (0 < a.mantissa))
+
+instance (a b : Rate) : Decidable (a.Le b) :=
+  inferInstanceAs (Decidable (a.mantissa * (10 : Int) ^ b.exponent ≤ b.mantissa * (10 : Int) ^ a.exponent))
+
 def ThreadState.name : ThreadState → String
-  | .awaitingReply => "awaiting_reply"
+  | .needsOurReply => "needs_our_reply"
   | .detailsSent => "details_sent"
   | .rateSent => "rate_sent"
   | .rateReceived => "rate_received"
@@ -51,8 +73,9 @@ def Action.name : Action → String
   | .sendRate => "send_rate"
   | .recordRate => "record_rate"
   | .closeThread => "close_thread"
+  | .sendLoadUnavailable => "send_load_unavailable"
   | .handToRep => "hand_to_rep"
-  | .noAction => "no_action"
+  | .unrelated => "unrelated_email_for_triage_agent"
 
 def LoadStatus.name : LoadStatus → String
   | .open => "open"
@@ -66,13 +89,14 @@ def Rule.name : Rule → String
   | .R4 => "R4"
   | .R5 => "R5"
   | .R6 => "R6"
+  | .R7 => "R7"
 
 def Verdict.name : Verdict → String
   | .allow => "allow"
   | .deny => "deny"
 
 def ThreadState.ofName? : String → Option ThreadState
-  | "awaiting_reply" => some .awaitingReply
+  | "needs_our_reply" => some .needsOurReply
   | "details_sent" => some .detailsSent
   | "rate_sent" => some .rateSent
   | "rate_received" => some .rateReceived
@@ -86,8 +110,9 @@ def Action.ofName? : String → Option Action
   | "send_rate" => some .sendRate
   | "record_rate" => some .recordRate
   | "close_thread" => some .closeThread
+  | "send_load_unavailable" => some .sendLoadUnavailable
   | "hand_to_rep" => some .handToRep
-  | "no_action" => some .noAction
+  | "unrelated_email_for_triage_agent" => some .unrelated
   | _ => none
 
 def LoadStatus.ofName? : String → Option LoadStatus

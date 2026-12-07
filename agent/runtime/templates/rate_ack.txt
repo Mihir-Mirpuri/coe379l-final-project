@@ -1,0 +1,5 @@
+Hi,
+
+Thanks, we received your rate of {rate} for {load_id} ({origin} to {destination}). We will get back to you shortly.
+
+Brokerage Loads Desk
