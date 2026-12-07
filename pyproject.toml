@@ -1,0 +1,19 @@
+[project]
+name = "carrier-email-triage"
+version = "0.1.0"
+description = "Carrier Email Triage agent: Claude proposes, a Lean-verified gate decides."
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.17",
+    "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "postgres: needs a running Postgres at DATABASE_URL (skipped otherwise)",
+]
