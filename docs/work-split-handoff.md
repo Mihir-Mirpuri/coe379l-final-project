@@ -340,7 +340,7 @@ The halves join in four checkpoints, each swapping one stand-in for the real pie
 - [ ] Unsafe actions executed = 0 in the evaluation results.
 - [ ] Claude beats the regex baseline on field and action accuracy, or the report explains why not.
 - [ ] `scripts/demo.sh` shows one email allowed and sent, and one denied and logged.
-- [ ] The README sets up the project from a fresh clone, and records where AI-generated code was used.
+- [ ] The README sets up the project from a fresh clone.
 
 ## Git rules
 
