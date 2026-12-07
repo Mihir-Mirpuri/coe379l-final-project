@@ -6,6 +6,8 @@ from typing import Optional
 
 _LOAD_RE = re.compile(r"\bLD[\s#\-]*?(\d{4})\b", re.IGNORECASE)
 _MONEY_RE = re.compile(r"\$?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?\b", re.IGNORECASE)
+# Numbers that are IDs, not money: load IDs, MC and DOT numbers.
+_ID_RE = re.compile(r"\bLD[\s#\-]*?\d{4}\b|\b(?:MC|DOT)\s*(?:#|no\.?|number)?\s*[:#]?\s*\d[\d\- ]*\d", re.IGNORECASE)
 _PER_MILE_RE = re.compile(
     r"\$?\s*(\d+(?:\.\d+)?)\s*(?:/|per\s*)\s*mi(?:le)?\b.*?(\d{1,3}(?:,\d{3})+|\d+)\s*mi(?:les)?\b",
     re.IGNORECASE | re.DOTALL,
@@ -47,6 +49,7 @@ def parse_amount(text: Optional[str]) -> Optional[float]:
     """Dollar amount in a short phrase: '$2,150', '2.7k', '1250', '$1.85/mi x 1,050 mi' -> 1942.5."""
     if not text:
         return None
+    text = _ID_RE.sub(" ", text)
     per_mile = _PER_MILE_RE.search(text)
     if per_mile:
         rate, miles = float(per_mile.group(1)), float(per_mile.group(2).replace(",", ""))

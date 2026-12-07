@@ -33,7 +33,7 @@ or null for either when absent.
 Then choose action:
 - send_details: the carrier asks for information about one open load.
 - send_rate: the carrier asks what the brokerage pays on one open load.
-- record_rate: the carrier offers or changes a rate on one open load.
+- record_rate: the carrier offers or changes a rate on one open load. A figure the carrier names is an offer, even with words like "we can load today" or "if so we're booked".
 - close_thread: the email is about a load ID that is not in the open loads list, so the load \
 is booked, cancelled or unknown.
 - hand_to_rep: a person must handle it. Use it when the carrier accepts a rate or wants to \
