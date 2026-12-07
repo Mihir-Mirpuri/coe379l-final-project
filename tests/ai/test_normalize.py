@@ -26,6 +26,8 @@ def test_load_ids_in_dedupes_in_order():
 @pytest.mark.parametrize("raw,expected", [
     ("$2,150", 2150.0), ("2.7k", 2700.0), ("1250", 1250.0), ("$1.85/mi x 1,050 mi", 1942.5),
     ("$3,100 for the run", 3100.0), ("", None), ("no money here", None),
+    ("We can cover LD-8842 for $2,300 all in.", 2300.0), ("Can do LD-8851 for 1250", 1250.0),
+    ("MC 948210, $1,500", 1500.0), ("LD-8851 only", None),
 ])
 def test_parse_amount(raw, expected):
     assert n.parse_amount(raw) == expected
