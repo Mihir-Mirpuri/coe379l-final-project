@@ -1,4 +1,4 @@
-Extractor: answer key (FakeExtractor)    Gate: Lean (gate/bin/validate)
+Extractor: claude-haiku-5-5    Gate: Lean (gate/bin/validate)
 
 ------------------------------------------------------------------------
 Email 1: Re: Load #LD-8842 - Dallas, TX to Chicago, IL (Dry Van)

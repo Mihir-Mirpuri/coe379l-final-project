@@ -220,7 +220,7 @@ Half A is done when `extract()` handles every labeled email without crashing, th
 
 A1 to A6 were built and pushed to `main`: seed data, in-memory and Postgres adapters, 60 labeled emails with an answer key (40 dev, 20 test), the Claude extractor, pre-gate checks, `FakeExtractor`, the regex baseline, the evaluation script and the dashboard.
 
-After the design update (Dec 7, 2026) the set has 200 labeled emails (50 dev, 150 test) and seven actions. Claude has not been rerun on it yet, so the table below is the old result on the old 40 dev emails and six rules. It is kept here as history only. Current numbers are in `eval/results/RESULTS.md`.
+After the design update (Dec 7, 2026) the set has 200 labeled emails (50 dev, 150 test) and seven actions. Claude was rerun on both splits: action accuracy 98.0% on dev and 95.3% on the held-out test split, with no unsafe action executed. Current numbers are in `eval/results/RESULTS.md`. The table below is the old result on the old 40 dev emails and six rules, kept as history only.
 
 Dev split results, Dec 6 (40 emails; gate verdicts from Half A's written-out rules until Half B's gate was merged):
 
@@ -234,7 +234,7 @@ Dev split results, Dec 6 (40 emails; gate verdicts from Half A's written-out rul
 
 Changes from the plan below: 60 Claude-written emails instead of 100 to 150 written partly by hand; structured outputs instead of a forced tool call; Claude Haiku 5.5 instead of a larger model. Haiku misses one hidden prompt injection (e044); the gate still allows only what R1 to R7 permit.
 
-Still open for Half A: rerun Claude on the 50 dev emails and then once on the 150 test emails, and write the report sections.
+Still open for Half A: the report sections are not written. One prompt fix is known from the test run and not yet made: Claude leaves the load ID empty for booked or cancelled loads, because the prompt lists only open loads.
 
 ### A1. Mock data and adapters (first, because Half B needs them)
 

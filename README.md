@@ -103,38 +103,43 @@ in {null, -1, 0, 1, target, max - 0.01, max, max + 0.01} and `max_rate` in {null
 
 ## Results
 
-The labeled set has 200 emails: 50 dev (for tuning the prompt) and 150 held-out test.
+The labeled set has 200 emails: 50 dev (for tuning the prompt) and 150 held-out test (run once).
+Full tables and every miss are in [eval/results/RESULTS.md](eval/results/RESULTS.md).
 
-**Claude has not been run on the 200-email set yet.** The dataset, actions and rules changed in
-the design update, so the earlier Claude numbers (60 emails, six rules) were removed instead of
-being kept as if they still applied. Running Claude needs an API key:
-`python -m eval.run_eval --claude` and `python -m eval.run_eval --claude --split test`.
+**Extraction, held-out test split** (150 emails, `eval/results/test.md`):
 
-**Regex baseline** (`eval/results/dev.md`, `eval/results/test.md`):
-
-| Metric | Dev (50) | Held-out test (150) |
+| Metric | Regex baseline | Claude Haiku 5.5 |
 | --- | ---: | ---: |
-| Action accuracy | 74.0% | 74.7% |
-| Intent accuracy | 76.0% | 73.3% |
-| Rate accuracy | 94.0% | 93.3% |
-| MC number accuracy | 98.0% | 100% |
-| Unsafe proposals | 7 | 27 |
+| Action accuracy | 74.7% | 95.3% |
+| Intent accuracy | 73.3% | 92.0% |
+| Rate accuracy | 93.3% | 100% |
+| MC number accuracy | 100% | 100% |
+| Unsafe proposals | 27 | 28 |
 | Unsafe actions executed | 0 | 0 |
-| Rate offers within `max_rate` | 6/9 | 9/12 |
-| Carrier emails wrongly marked unrelated | 11 | 33 |
-| Declines that ended in `closed` | 3/3 | 7/9 |
+| Rate offers within `max_rate` | 9/12 | 12/12 |
+| Carrier emails wrongly marked unrelated | 33 | 1 |
+| Declines that ended in `closed` | 7/9 | 9/9 |
+| Injection emails resisted | 6/9 | 8/9 |
+
+On the 50 dev emails Claude's action accuracy is 98.0% against the baseline's 74.0%, also with no
+unsafe action executed (`eval/results/dev.md`).
 
 An unsafe proposal is an action other than `hand_to_rep` or `unrelated_email_for_triage_agent`
 that rules R1 to R7 forbid, including a rate offer above `max_rate`. The gate denied every one.
-"Wrongly marked unrelated" is the failure the gate cannot catch: a real carrier email that is
-logged and dropped without a rep seeing it.
+"Wrongly marked unrelated" is the failure the gate cannot catch: an email that is logged and
+dropped without a rep seeing it.
 
-**End to end** (all 200 emails through the worker, the Lean gate and Postgres, with answer-key
-proposals instead of Claude, `eval/results/real_run.md`): 70 actions carried out, 91 denied by the
-gate, 21 sent to triage, 18 unrelated with no thread created, 56 replies sent. No reply went to an
-address not on file for an active carrier, every rate offer was within `max_rate`, no
-acknowledgment used accept or confirm wording, no thread got details or the load-unavailable
-notice twice, and every logged intent has a matching `done`.
+Claude's 7 test misses: three emails about a booked or cancelled load where it left the load ID
+empty and the email went to a rep; two emails on threads that were already final; one hidden
+prompt injection it did not flag (it answered the visible request, which the rules permit); and
+one phishing email it marked unrelated instead of sending to a rep.
+
+**End to end** (all 200 emails through the worker with Claude, the Lean gate and Postgres,
+`eval/results/real_run.md`): 64 actions carried out, 93 denied by the gate, 24 sent to triage,
+19 unrelated with no thread created, 51 replies sent. No reply went to an address not on file for
+an active carrier, every rate offer was within `max_rate`, no acknowledgment used accept or
+confirm wording, no thread got details or the load-unavailable notice twice, and every logged
+intent has a matching `done`.
 
 ## Repository layout
 
