@@ -44,7 +44,7 @@ class Rule(str, Enum):
 
 
 # Order in which the gate checks rules; the first failure is the one reported.
-RULE_CHECK_ORDER = (Rule.R3, Rule.R4, Rule.R1, Rule.R2, Rule.R5, Rule.R6)
+RULE_CHECK_ORDER = (Rule.R3, Rule.R2, Rule.R1, Rule.R4, Rule.R5, Rule.R6)
 
 
 class LoadStatus(str, Enum):
